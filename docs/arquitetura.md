@@ -68,7 +68,15 @@ Download por URL assinada de curta duração, com o nome do código.
 Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e permite anexar depois.
 
 ## 4. Segurança
-- Funções SQL `tem_papel(ump_id, papeis[])` e `eh_federacao(papeis[])`, usadas nas políticas.
+- Funções SQL `privado.tem_papel(ump_id, papeis[])` e `privado.eh_federacao(papeis[])`, usadas nas políticas.
+  Ficam no schema `privado`, que não é exposto pela API (funções `security definer` em `public` viram endpoints).
+- Vínculo vale quando: perfil `ativo`, `inicio <= hoje`, `fim` nulo ou `>= hoje` (inclusivo, fuso de Fortaleza)
+  e `encerrado_em` nulo (revogação imediata pelo admin).
+- Cada tabela recebe `GRANT` explícito: tabelas novas não ficam expostas sozinhas na Data API.
+- Clientes não gravam em `perfis` nem `vinculos`: só as RPCs `aceitar_termo`, `alocar_usuario`,
+  `recusar_usuario` e `encerrar_vinculo` (validam o papel por dentro). `definir_admin_inicial` só pela `service_role`.
+- Frontend usa a chave **publicável**; a chave secreta só existe em scripts locais e no servidor.
+- Ordem das telas internas: login → recusado → termo de privacidade → espera (pendente) → painel.
 - Federação enxerga **totais** das UMPs (sócios ativos, per capita, envios) por views ou funções agregadas. **Não** lê nomes de sócios nem lançamentos (confirmado em 14/12/2026).
 - Somente `admin_federacao` cria vínculos. Ninguém altera o próprio papel.
 - Políticas de Storage seguem as mesmas regras das tabelas (primeiro segmento do caminho = `ump_id`).

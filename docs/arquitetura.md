@@ -1,0 +1,104 @@
+# Arquitetura
+
+## 1. Visão geral
+```
+Navegador (PWA React)  <- hospedado na Cloudflare
+   |
+   v
+Supabase: Auth (Google) | Postgres + RLS | Storage privado | Edge Functions
+                                  |
+                          email_outbox -> Edge Function -> provedor de e-mail
+Agendados: keep-alive e rotina de e-mails | backup semanal (GitHub Actions)
+```
+
+## 2. Serviços gratuitos e limites (conferidos em 14/12/2026; reconferir antes de publicar)
+| Item | Escolha | Atenção |
+|---|---|---|
+| Banco, login, arquivos | Supabase Free | 500 MB de banco, 1 GB de arquivos, pausa após 1 semana sem uso, sem backup automático, máximo de 2 projetos ativos |
+| Hospedagem | Cloudflare | Sem a restrição de uso não comercial do plano Hobby da Vercel |
+| E-mail (início) | Google Apps Script em uma conta Gmail da federação | Não exige domínio; cota diária baixa (cerca de 100 destinatários em conta comum; conferir) |
+| E-mail (depois) | Resend Free | Até 100 por dia; para enviar a terceiros é preciso domínio próprio verificado (domínio é pago) |
+
+Mitigações obrigatórias:
+- **Pausa:** tarefa agendada (Cron Trigger da Cloudflare) faz uma consulta simples diariamente.
+- **Backup:** workflow semanal com `supabase db dump` e cópia do Storage, **criptografados**, em repositório privado ou Drive da federação.
+- **Espaço:** compressão de imagem (lado maior de 1600 px) e painel de uso do Storage.
+- O e-mail fica atrás de uma interface `enviarEmail()`, para trocar de provedor sem mexer nas regras.
+
+As contas (Supabase, Cloudflare, Google, GitHub) devem pertencer a um **e-mail institucional da federação**, não a uma pessoa, por causa da troca anual de diretoria.
+
+## 3. Modelo de dados
+Valores em centavos. Todas as tabelas têm `id uuid`, `criado_em`, `criado_por`.
+
+| Tabela | Campos principais |
+|---|---|
+| `perfis` | id = auth.users.id, nome, email, status (pendente/ativo/bloqueado), termo_aceito_em |
+| `umps` | nome, igreja, cidade, codigo_ibge, data_organizacao, status, logo_path |
+| `vinculos` | perfil_id, ump_id (nulo = federação), papel, inicio, fim |
+| `socios` | ump_id, perfil_id?, nome, data_nascimento, categoria, situacao, admitido_em, desligado_em, telefone?, email? |
+| `programacoes` | ump_id (nulo = federação), titulo, descricao, inicio, fim, local, imagem_path, visibilidade |
+| `config_contribuicao` | ump_id, modalidade (mensal/anual), valor_centavos, vigente_desde |
+| `cobrancas` | ump_id, socio_id, competencia, valor_centavos, status. Única por (socio_id, competencia) |
+| `exercicios` | ump_id, ano, saldo_inicial_centavos, ultimo_numero, fechado_em |
+| `lancamentos` | ump_id, ano, numero, codigo, tipo, categoria_id, descricao, valor_centavos (> 0), data, forma_pagamento, socio_id?, cobranca_id?, estorno_de? |
+| `categorias` | ump_id (nulo = padrão), nome, tipo |
+| `comprovantes` | lancamento_id, ordem, path, mime, tamanho_bytes |
+| `per_capita` | ano, valor_centavos, data_corte, prazo |
+| `repasses` | ump_id, ano, qtd_ativos, valor_devido_centavos, status, lancamento_id? |
+| `documentos` | titulo, categoria, tipo (arquivo/link), path ou url, versao, publico |
+| `envios` | ump_id, titulo, path, status, observacao |
+| `diretorias` | ump_id (nulo = federação), nome, cargo, foto_path?, gestao_inicio, gestao_fim, publicar |
+| `email_outbox` | destinatario, modelo, dados, status, tentativas, enviado_em |
+| `auditoria` | perfil_id, acao, tabela, registro_id, antes, depois |
+
+Restrições: `unique (ump_id, ano, numero)` em `lancamentos`.
+
+### Numeração atômica
+Função `registrar_lancamento(...)` (`security definer`, validando o papel dentro dela):
+1. `update exercicios set ultimo_numero = ultimo_numero + 1 where ump_id = ? and ano = ? and fechado_em is null returning ultimo_numero`
+2. `codigo = (ano % 10)::text || lpad(numero::text, greatest(2, length(numero::text)), '0')`
+3. Insere o lançamento na mesma transação.
+
+Sem `insert`, `update` ou `delete` diretos em `lancamentos` para os clientes.
+
+### Arquivos
+Buckets **privados**: `comprovantes/{ump_id}/{ano}/{codigo}.{ext}`, `envios/{ump_id}/...`, `documentos/...`.
+Bucket público somente para imagens de programações públicas, logos e fotos com consentimento.
+Download por URL assinada de curta duração, com o nome do código.
+Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e permite anexar depois.
+
+## 4. Segurança
+- Funções SQL `tem_papel(ump_id, papeis[])` e `eh_federacao(papeis[])`, usadas nas políticas.
+- Federação enxerga **totais** das UMPs (sócios ativos, per capita, envios) por views ou funções agregadas. **Não** lê nomes de sócios nem lançamentos (confirmado em 14/12/2026).
+- Somente `admin_federacao` cria vínculos. Ninguém altera o próprio papel.
+- Políticas de Storage seguem as mesmas regras das tabelas (primeiro segmento do caminho = `ump_id`).
+- Auditoria por trigger em `vinculos`, `socios`, `lancamentos`, `per_capita` e `repasses`.
+- Validar tipo real e tamanho dos arquivos no servidor.
+- Testes pgTAP para cada política: quem pode e quem **não** pode.
+
+## 5. Estrutura de pastas
+```
+/
+├── CLAUDE.md
+├── docs/
+├── public/marca/          # logo e mapa
+├── public/dados/          # malha dos municípios
+├── tools/                 # scripts da logo e do mapa
+├── src/
+│   ├── app/               # rotas, layouts, guardas
+│   ├── features/          # auth, umps, socios, programacoes, tesouraria,
+│   │                      # contribuicoes, percapita, documentos, envios,
+│   │                      # diretoria, mapa, publico
+│   ├── components/        # interface compartilhada
+│   └── lib/               # supabase, datas, moeda, pdf
+├── supabase/
+│   ├── migrations/
+│   ├── functions/
+│   ├── tests/
+│   └── seed.sql           # dados fictícios
+└── .github/workflows/     # testes e backup
+```
+
+## 6. Mapa
+Malha municipal já versionada em `public/dados/municipios-pb.geojson`.
+Renderizar em SVG (`d3-geo`), sem serviço de mapas pago nem chave de API.

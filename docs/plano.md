@@ -1,0 +1,67 @@
+# Plano de execução
+
+Uma fase por vez. Cada uma termina com testes passando e a validação feita.
+
+## Fase 0: Fundação
+- [x] Projeto Vite + React + TS, Tailwind, lint (oxlint), typecheck, Vitest
+- [x] `supabase init`, `.env.example`, scripts do `package.json`, `.gitignore`
+- [x] Layout base responsivo com tokens de `docs/identidade-visual.md` e logo de `public/marca/`
+- **Validar:** `npm run dev` abre (conferido em 390 px e 1280 px em 14/12/2026); CI roda no primeiro push (**pendente**: sem repositório remoto ainda)
+
+## Fase 1: Login, papéis e segurança
+- [ ] `perfis`, `umps`, `vinculos`, funções de papel, RLS e auditoria
+- [ ] Login com Google, tela de pendente, termo de privacidade
+- [ ] Painel de alocação do administrador e seed do primeiro admin
+- **Validar:** com 3 contas de teste, o pendente não vê nada e o admin aloca; pgTAP de isolamento
+
+## Fase 2: UMPs, diretoria e mapa
+- [ ] CRUD de UMPs (com desativação), diretorias, mapa da Paraíba
+- **Validar:** UMP Memorial aparece como desativada; marcadores nas cidades certas
+
+## Fase 3: Sócios
+- [ ] Cadastro, categorias, aviso de faixa etária, aniversariantes, importação CSV
+- **Validar:** secretário da UMP A não vê sócio da UMP B
+
+## Fase 4: Tesouraria
+- [ ] Exercícios, categorias, `registrar_lancamento`, estorno, fechamento
+- [ ] Upload com compressão e renomeação; download assinado
+- [ ] Saldo, resumos, PDF e CSV
+- **Validar:** critérios de aceite de `requisitos.md`, incluindo 20 lançamentos simultâneos
+
+## Fase 5: Contribuições e per capita
+- [ ] Mensalidade/anuidade, cobranças, baixa gerando entrada
+- [ ] Per capita da federação, data de corte, repasse e confirmação
+- **Validar:** conferir os valores de uma UMP fictícia contra uma planilha
+
+## Fase 6: Programações
+- [ ] CRUD com imagem, calendário, visibilidade
+- **Validar:** programação interna não aparece sem login
+
+## Fase 7: Documentos, GTSI e envios
+- [ ] Biblioteca, aba do GTSI, envios com status
+- **Validar:** UMP não vê envio de outra UMP
+
+## Fase 8: E-mails
+- [ ] `email_outbox`, gatilhos, Edge Function, adaptador do Apps Script, reenvio em falha
+- [ ] Lembretes agendados do per capita
+- **Validar:** cada gatilho da tabela envia uma única vez
+
+## Fase 9: Páginas públicas e PWA
+- [ ] Início, sobre, diretoria, mapa, agenda; instalação no celular; acessibilidade
+- **Validar:** Lighthouse e teste em um celular real
+
+## Fase 10: Publicação
+- [ ] Projeto Supabase de produção, Cloudflare, OAuth do Google em produção
+- [ ] Keep-alive, backup semanal criptografado e **um teste de restauração**
+- [ ] Guia de uma página por perfil; roteiro de troca anual de diretoria
+- [ ] Piloto com uma UMP por um mês antes de liberar para todas
+
+## Pendências com o responsável (Paulo)
+- [x] Significado do código `601` (ver requisitos 3.5): confirmado o padrão
+- [x] O que a federação pode ver das UMPs: somente totais
+- [ ] Data de corte e regra do per capita, com o tesoureiro da federação
+- [x] Cores extraídas do ump.org.br e logo da federação aplicada
+- [ ] Logo original em alta resolução ou vetor (recebida só a `logo-horizontal.png`; `logo.png` e `icone-app.png` foram recortados dela, provisoriamente. Com o original, rodar `tools/recortar_logo.py`)
+- [ ] Repositório no GitHub (conta institucional) para o CI
+- [ ] PDF atual do GTSI
+- [ ] E-mail institucional e lista de UMPs

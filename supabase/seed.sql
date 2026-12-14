@@ -1,0 +1,2 @@
+-- Dados fictícios para desenvolvimento local (supabase db reset).
+-- Nunca colocar dados reais de sócios aqui (LGPD). Preenchido a partir da Fase 1.

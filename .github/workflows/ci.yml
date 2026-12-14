@@ -22,4 +22,17 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-  # Fase 1: job "banco" com `supabase start` + `supabase test db` (pgTAP).
+
+  banco:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      # Sobe só o Postgres local, aplica as migrations e o seed fictício.
+      - run: npx supabase db start
+      - run: npx supabase db reset
+      - run: npx supabase test db

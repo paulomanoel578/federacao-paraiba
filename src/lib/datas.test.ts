@@ -1,4 +1,4 @@
-import { calcularIdade, dataBRparaISO, formatarData, formatarDataHora, formatarDataISO } from './datas'
+import { calcularIdade, dataBRparaISO, formatarData, formatarDataHora, formatarDataISO, hojeISO } from './datas'
 
 describe('datas', () => {
   it('usa o fuso de Fortaleza (UTC-3)', () => {
@@ -15,6 +15,10 @@ describe('datas', () => {
     expect(dataBRparaISO('29/02/2028')).toBe('2028-02-29')
     expect(dataBRparaISO('29/02/2027')).toBeNull()
     expect(dataBRparaISO('2027-01-01')).toBeNull()
+  })
+
+  it('hoje em Fortaleza como ISO', () => {
+    expect(hojeISO(new Date('2027-01-01T02:00:00Z'))).toBe('2026-12-31')
   })
 
   it('calcula idade completa', () => {

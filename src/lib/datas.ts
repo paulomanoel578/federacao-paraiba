@@ -48,6 +48,13 @@ export function dataBRparaISO(texto: string): string | null {
   return `${a}-${mes}-${d}`
 }
 
+const fmtISO = new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' })
+
+/** Data de hoje (ou de `agora`) em Fortaleza, como "aaaa-mm-dd". */
+export function hojeISO(agora: Date = new Date()): string {
+  return fmtISO.format(agora)
+}
+
 /** Idade completa em `referencia` (data pura "aaaa-mm-dd"). */
 export function calcularIdade(nascimentoISO: string, referenciaISO: string): number {
   const [an, mn, dn] = nascimentoISO.split('-').map(Number)

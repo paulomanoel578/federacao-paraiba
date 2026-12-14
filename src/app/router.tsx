@@ -1,5 +1,9 @@
 import { createBrowserRouter } from 'react-router'
 
+import { PainelUsuarios } from '../features/admin/PainelUsuarios'
+import { GuardaApp } from '../features/auth/GuardaApp'
+import { PaginaEntrar } from '../features/auth/PaginaEntrar'
+import { Painel } from '../features/auth/Painel'
 import { PaginaEmConstrucao } from '../features/publico/PaginaEmConstrucao'
 import { PaginaInicial } from '../features/publico/PaginaInicial'
 import { LayoutInterno } from './layouts/LayoutInterno'
@@ -20,10 +24,18 @@ export const router = createBrowserRouter([
       { path: '*', element: <NaoEncontrado /> },
     ],
   },
+  { path: 'entrar', element: <PaginaEntrar /> },
   {
-    // Área interna: as guardas de login e papel entram na Fase 1.
     path: 'app',
     element: <LayoutInterno />,
-    children: [{ index: true, element: <PaginaEmConstrucao titulo="Painel" /> }],
+    children: [
+      {
+        element: <GuardaApp />,
+        children: [
+          { index: true, element: <Painel /> },
+          { path: 'admin/usuarios', element: <PainelUsuarios /> },
+        ],
+      },
+    ],
   },
 ])

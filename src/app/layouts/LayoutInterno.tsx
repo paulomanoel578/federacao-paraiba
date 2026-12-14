@@ -1,19 +1,26 @@
 import { Link, Outlet } from 'react-router'
 
 import { Logo } from '../../components/Logo'
+import { sair, useAuth } from '../../features/auth/sessao'
 
 /** Telas internas: sóbrias, fundo `fundo`, cartões brancos, sem faixas decorativas. */
 export function LayoutInterno() {
+  const { sessao } = useAuth()
   return (
     <div className="flex min-h-dvh flex-col bg-fundo">
       <header className="border-b border-marinho/10 bg-branco">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link to="/app" className="h-10" aria-label="Painel">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
+          <Link to="/app" className="h-10 shrink-0" aria-label="Painel">
             <Logo variante="horizontal" className="h-full" />
           </Link>
-          <Link to="/" className="font-sistema text-sm font-semibold">
-            Site público
-          </Link>
+          <nav aria-label="Conta" className="flex items-center gap-4 font-sistema text-sm font-semibold">
+            <Link to="/">Site público</Link>
+            {sessao && (
+              <button type="button" onClick={sair} className="text-marinho hover:underline">
+                Sair
+              </button>
+            )}
+          </nav>
         </div>
       </header>
       <main id="conteudo" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">

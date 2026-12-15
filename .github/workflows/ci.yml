@@ -11,6 +11,10 @@ permissions:
 jobs:
   app:
     runs-on: ubuntu-latest
+    # Valores fictícios: os testes de unidade e o build não acessam o banco. Nada de segredo aqui.
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: chave-ficticia-do-ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -74,7 +74,7 @@ test('tesoureiro da UMP B só lê os sócios da própria UMP', async ({ page }) 
 test('federação vê só totais, sem nomes', async ({ page }) => {
   await entrarComo(page, 'admin@exemplo.test')
   await expect(page.getByRole('link', { name: /^Sócios/ })).toHaveCount(0)
-  const totais = page.getByRole('table')
+  const totais = page.getByRole('table').filter({ hasText: 'Cooperadores' })
   await expect(totais).toContainText('UMP Mandacaru')
   await expect(totais).toContainText('Total')
   await expect(page.getByText('Ana Fictícia da Silva')).toHaveCount(0)

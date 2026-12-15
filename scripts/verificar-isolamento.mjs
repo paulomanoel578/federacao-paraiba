@@ -72,10 +72,34 @@ conferir('secretário A liga sócio a uma conta', await secA.from('socios').upda
 conferir('secretário A chama totais da federação', await secA.rpc('totais_socios'), 'negado')
 
 const admin = await como('admin@exemplo.test')
-conferir('admin lê todos os perfis', await admin.from('perfis').select('id'), 4)
+conferir('admin lê todos os perfis', await admin.from('perfis').select('id'), 5)
 conferir('admin lê nomes de sócios', await admin.from('socios').select('nome'), 'vazio')
 conferir('admin lê sócios pela auditoria', await admin.from('auditoria').select('id').eq('tabela', 'socios'), 'vazio')
 conferir('admin lê totais de sócios', await admin.rpc('totais_socios'), 3)
+
+// Tesouraria
+const tesA = await como('tesoureiro.a@exemplo.test')
+const ano = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza', year: 'numeric' }).format(new Date()))
+const abertos = await tesA.from('exercicios').select('id').eq('ump_id', MANDACARU).eq('ano', ano)
+if (!abertos.data?.length) await tesA.rpc('abrir_exercicio', { p_ump: MANDACARU, p_ano: ano, p_saldo_inicial_centavos: 0 })
+const oferta = (await tesA.from('categorias').select('id').is('ump_id', null).eq('nome', 'Ofertas').eq('tipo', 'entrada').single()).data.id
+const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date())
+const lancA = await tesA.rpc('registrar_lancamento', { p_ump: MANDACARU, p_data: hoje, p_tipo: 'entrada', p_categoria_id: oferta, p_descricao: 'Oferta fictícia (verificação)', p_valor_centavos: 100, p_forma_pagamento: 'pix' })
+conferir('tesoureiro A registra lançamento', lancA, 1)
+conferir('anônimo lê lançamentos', await anon.from('lancamentos').select('*'), 'negado')
+conferir('tesoureiro B lê lançamentos da UMP A', await tesB.from('lancamentos').select('id').eq('ump_id', MANDACARU), 'vazio')
+conferir('tesoureiro B lança na UMP A', await tesB.rpc('registrar_lancamento', { p_ump: MANDACARU, p_data: hoje, p_tipo: 'entrada', p_categoria_id: oferta, p_descricao: 'Intruso', p_valor_centavos: 100, p_forma_pagamento: 'pix' }), 'negado')
+conferir('tesoureiro B estorna lançamento da UMP A', await tesB.rpc('estornar_lancamento', { p_lancamento_id: lancA.data.id, p_motivo: 'intruso' }), 'negado')
+conferir('tesoureiro B resumo da UMP A', await tesB.rpc('resumo_tesouraria', { p_ump: MANDACARU, p_ano: ano }), 'negado')
+conferir('tesoureiro A insere lançamento direto', await tesA.from('lancamentos').insert({ ...lancA.data, id: undefined, numero: 999, codigo: '6999' }), 'negado')
+conferir('tesoureiro A apaga lançamento', await tesA.from('lancamentos').delete().eq('id', lancA.data.id).select(), 'negado')
+const caminhoB = `${CABEDELO}/${ano}/${lancA.data.codigo}.pdf`
+const pdf = new Blob(['%PDF-1.4 fictício'], { type: 'application/pdf' })
+conferir('tesoureiro A envia comprovante para a pasta da UMP B', await tesA.storage.from('comprovantes').upload(caminhoB, pdf), 'negado')
+conferir('secretário A lê lançamentos', await secA.from('lancamentos').select('id'), 'vazio')
+conferir('presidente A lê lançamentos', await (await como('presidente.a@exemplo.test')).from('lancamentos').select('id'), 1)
+conferir('admin lê lançamentos', await admin.from('lancamentos').select('id'), 'vazio')
+conferir('admin lê totais da tesouraria', await admin.rpc('totais_tesouraria', { p_ano: ano }), 3)
 
 console.log(falhas ? `\n${falhas} falha(s).` : '\nIsolamento conferido.')
 process.exit(falhas ? 1 : 0)

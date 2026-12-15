@@ -3,6 +3,7 @@
 //
 //   admin@exemplo.test          admin_federacao
 //   secretario.a@exemplo.test   secretario_ump da UMP Mandacaru
+//   tesoureiro.a@exemplo.test   tesoureiro_ump da UMP Mandacaru
 //   tesoureiro.b@exemplo.test   tesoureiro_ump da UMP Cabedelo
 //   presidente.a@exemplo.test   presidente_ump da UMP Mandacaru
 //   pendente@exemplo.test       pendente (aguardando alocação)
@@ -46,6 +47,7 @@ const ok = (r) => {
 
 await criarUsuario('admin@exemplo.test', 'Admin Fictício')
 const secA = await criarUsuario('secretario.a@exemplo.test', 'Secretária Fictícia')
+const tesA = await criarUsuario('tesoureiro.a@exemplo.test', 'Tesoureira Fictícia')
 const tesB = await criarUsuario('tesoureiro.b@exemplo.test', 'Tesoureiro Fictício')
 const presA = await criarUsuario('presidente.a@exemplo.test', 'Presidente Fictícia')
 await criarUsuario('pendente@exemplo.test', 'Pessoa Pendente')
@@ -57,6 +59,7 @@ const admin = createClient(url, publica, opcoes)
 const login = await admin.auth.signInWithPassword({ email: 'admin@exemplo.test', password: SENHA_LOCAL })
 if (login.error) throw login.error
 ok(await admin.rpc('alocar_usuario', { p_perfil: secA, p_ump: MANDACARU, p_papel: 'secretario_ump' }))
+ok(await admin.rpc('alocar_usuario', { p_perfil: tesA, p_ump: MANDACARU, p_papel: 'tesoureiro_ump' }))
 ok(await admin.rpc('alocar_usuario', { p_perfil: tesB, p_ump: CABEDELO, p_papel: 'tesoureiro_ump' }))
 ok(await admin.rpc('alocar_usuario', { p_perfil: presA, p_ump: MANDACARU, p_papel: 'presidente_ump' }))
 

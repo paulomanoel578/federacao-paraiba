@@ -10,7 +10,7 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
 
 ## Fase 1: Login, papéis e segurança
 - [x] `perfis`, `umps`, `vinculos`, funções de papel, RLS e auditoria
-- [x] Login com Google (configurado; aguarda o cliente OAuth), tela de pendente, termo de privacidade (rascunho)
+- [x] Login com Google (testado com conta real em 15/12/2026), tela de pendente, termo de privacidade (rascunho)
 - [x] Painel de alocação do administrador e seed do primeiro admin (`npm run admin:inicial`)
 - **Validar:** com 3 contas de teste, o pendente não vê nada e o admin aloca; pgTAP de isolamento
   (14/12/2026: 40 testes pgTAP, `npm run verificar:isolamento` 14/14 pela API, fluxo Playwright ok; CI pendente de repositório)
@@ -71,7 +71,7 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
 - [x] Cores extraídas do ump.org.br e logo da federação aplicada
 - [ ] Logo original em alta resolução ou vetor (recebida só a `logo-horizontal.png`; `logo.png` e `icone-app.png` foram recortados dela, provisoriamente. Com o original, rodar `tools/recortar_logo.py`)
 - [ ] Repositório no GitHub (conta institucional) para o CI
-- [ ] Cliente OAuth do Google na conta institucional (passo a passo em `docs/configurar-google-oauth.md`)
+- [x] Cliente OAuth do Google na conta institucional (15/12/2026: cliente de desenvolvimento local; o de produção fica para a Fase 10)
 - [ ] Revisão do termo de privacidade pela diretoria (`src/features/auth/termo/termo-v1.md`)
 - [ ] PDF atual do GTSI
 - [x] E-mail institucional: federacaoparaibaump@gmail.com (contas de Google, Supabase, Cloudflare e GitHub ficam nele)

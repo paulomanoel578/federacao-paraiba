@@ -1,11 +1,15 @@
 import { createBrowserRouter } from 'react-router'
 
 import { PainelUsuarios } from '../features/admin/PainelUsuarios'
+import { PaginaDiretoria } from '../features/diretoria/PaginaDiretoria'
 import { GuardaApp } from '../features/auth/GuardaApp'
 import { PaginaEntrar } from '../features/auth/PaginaEntrar'
 import { Painel } from '../features/auth/Painel'
 import { PaginaEmConstrucao } from '../features/publico/PaginaEmConstrucao'
+import { PaginaFederacao } from '../features/publico/PaginaFederacao'
 import { PaginaInicial } from '../features/publico/PaginaInicial'
+import { PaginaUmps } from '../features/publico/PaginaUmps'
+import { AdminUmps } from '../features/umps/AdminUmps'
 import { LayoutInterno } from './layouts/LayoutInterno'
 import { LayoutPublico } from './layouts/LayoutPublico'
 import { NaoEncontrado } from './NaoEncontrado'
@@ -15,8 +19,8 @@ export const router = createBrowserRouter([
     element: <LayoutPublico />,
     children: [
       { index: true, element: <PaginaInicial /> },
-      { path: 'federacao', element: <PaginaEmConstrucao titulo="A Federação" /> },
-      { path: 'umps', element: <PaginaEmConstrucao titulo="UMPs" /> },
+      { path: 'federacao', element: <PaginaFederacao /> },
+      { path: 'umps', element: <PaginaUmps /> },
       { path: 'secretarias', element: <PaginaEmConstrucao titulo="Secretarias" /> },
       { path: 'eventos', element: <PaginaEmConstrucao titulo="Eventos" /> },
       { path: 'downloads', element: <PaginaEmConstrucao titulo="Downloads" /> },
@@ -34,6 +38,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Painel /> },
           { path: 'admin/usuarios', element: <PainelUsuarios /> },
+          { path: 'admin/umps', element: <AdminUmps /> },
+          { path: 'diretoria', element: <PaginaDiretoria /> },
         ],
       },
     ],

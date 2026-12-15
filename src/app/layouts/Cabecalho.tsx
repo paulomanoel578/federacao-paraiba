@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 
 import { Logo } from '../../components/Logo'
 import { menuPublico } from '../navegacao'
 
-/** Transparente sobre o destaque inicial; sólido (`noite`) ao rolar. Menu recolhido no celular. */
+/** Transparente sobre o destaque da página inicial; sólido (`noite`) ao rolar e nas demais páginas. */
 export function Cabecalho() {
   const [rolou, setRolou] = useState(false)
   const [aberto, setAberto] = useState(false)
+  const { pathname } = useLocation()
 
   useEffect(() => {
     const aoRolar = () => setRolou(window.scrollY > 24)
@@ -18,7 +19,8 @@ export function Cabecalho() {
 
   const fechar = () => setAberto(false)
 
-  const solido = rolou || aberto
+  // Transparente só sobre o destaque escuro da página inicial.
+  const solido = rolou || aberto || pathname !== '/'
 
   return (
     <header

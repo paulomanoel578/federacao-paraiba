@@ -8,6 +8,17 @@ import { usePerfil } from './usePerfil'
 export function Painel() {
   const { data: perfil } = usePerfil()
   if (!perfil) return null
+  const editaDiretoria =
+    perfil.ehAdmin || perfil.vinculos.some((v) => v.papel === 'presidente_ump' || v.papel === 'secretario_ump')
+  const atalhos = [
+    ...(perfil.ehAdmin
+      ? [
+          { para: '/app/admin/usuarios', rotulo: 'Usuários e papéis' },
+          { para: '/app/admin/umps', rotulo: 'UMPs' },
+        ]
+      : []),
+    ...(editaDiretoria ? [{ para: '/app/diretoria', rotulo: 'Diretoria' }] : []),
+  ]
 
   return (
     <div className="space-y-6">
@@ -29,12 +40,18 @@ export function Painel() {
         </ul>
       </Cartao>
 
-      {perfil.ehAdmin && (
+      {atalhos.length > 0 && (
         <Cartao>
-          <h2 className="text-lg">Administração</h2>
-          <Link to="/app/admin/usuarios" className="mt-2 inline-block font-semibold">
-            Usuários e papéis →
-          </Link>
+          <h2 className="text-lg">Gestão</h2>
+          <ul className="mt-2 space-y-2">
+            {atalhos.map((a) => (
+              <li key={a.para}>
+                <Link to={a.para} className="font-semibold">
+                  {a.rotulo} →
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Cartao>
       )}
     </div>

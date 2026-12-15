@@ -16,8 +16,10 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
   (14/12/2026: 40 testes pgTAP, `npm run verificar:isolamento` 14/14 pela API, fluxo Playwright ok; CI pendente de repositório)
 
 ## Fase 2: UMPs, diretoria e mapa
-- [ ] CRUD de UMPs (com desativação), diretorias, mapa da Paraíba
+- [x] CRUD de UMPs (com desativação), diretorias, mapa da Paraíba
 - **Validar:** UMP Memorial aparece como desativada; marcadores nas cidades certas
+  - Validado em 14/12/2026: 67 testes pgTAP, 52 Vitest, 4 e2e (mapa, UMP com logo e desativação,
+    diretoria com consentimento); os 223 centróides caem dentro do próprio município (checado em `tools/gerar_centroides.py`).
 
 ## Fase 3: Sócios
 - [ ] Cadastro, categorias, aviso de faixa etária, aniversariantes, importação CSV

@@ -109,4 +109,6 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
 
 ## 6. Mapa
 Malha municipal já versionada em `public/dados/municipios-pb.geojson`.
-Renderizar em SVG (`d3-geo`), sem serviço de mapas pago nem chave de API.
+Renderizar em SVG, sem serviço de mapas pago nem chave de API. Decisão da Fase 2: em vez de `d3-geo` no navegador,
+a base é `public/marca/mapa-paraiba.svg` e os marcadores usam centróides pré-calculados por `tools/gerar_centroides.py`
+(mesma projeção de `gerar_mapa.py`), em `src/features/mapa/municipios-pb.json`. Menos JavaScript no celular.

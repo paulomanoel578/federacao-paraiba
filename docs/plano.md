@@ -6,7 +6,7 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
 - [x] Projeto Vite + React + TS, Tailwind, lint (oxlint), typecheck, Vitest
 - [x] `supabase init`, `.env.example`, scripts do `package.json`, `.gitignore`
 - [x] Layout base responsivo com tokens de `docs/identidade-visual.md` e logo de `public/marca/`
-- **Validar:** `npm run dev` abre (conferido em 390 px e 1280 px em 14/12/2026); CI roda no primeiro push (**pendente**: sem repositório remoto ainda)
+- **Validar:** `npm run dev` abre (conferido em 390 px e 1280 px em 14/12/2026); CI roda no primeiro push (verde em 15/12/2026)
 
 ## Fase 1: Login, papéis e segurança
 - [x] `perfis`, `umps`, `vinculos`, funções de papel, RLS e auditoria
@@ -70,7 +70,7 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
 - [ ] Data de corte e regra do per capita, com o tesoureiro da federação
 - [x] Cores extraídas do ump.org.br e logo da federação aplicada
 - [ ] Logo original em alta resolução ou vetor (recebida só a `logo-horizontal.png`; `logo.png` e `icone-app.png` foram recortados dela, provisoriamente. Com o original, rodar `tools/recortar_logo.py`)
-- [ ] Repositório no GitHub (conta institucional) para o CI
+- [x] Repositório no GitHub para o CI (15/12/2026: privado na conta pessoal do Paulo, `paulomanoel578/federacao-paraiba`)
 - [x] Cliente OAuth do Google na conta institucional (15/12/2026: cliente de desenvolvimento local; o de produção fica para a Fase 10)
 - [ ] Revisão do termo de privacidade pela diretoria (`src/features/auth/termo/termo-v1.md`)
 - [ ] PDF atual do GTSI

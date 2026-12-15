@@ -89,6 +89,13 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
 - Políticas de Storage seguem as mesmas regras das tabelas (primeiro segmento do caminho = `ump_id`).
 - Auditoria por trigger em `vinculos`, `socios`, `lancamentos`, `per_capita` e `repasses`.
 - Validar tipo real e tamanho dos arquivos no servidor.
+- Tesouraria (Fase 4, decidido em 15/12/2026): o tesoureiro da UMP lança, estorna e fecha o ano; o presidente só lê;
+  a federação vê só status e saldo por UMP (`totais_tesouraria`). Reabrir ano fechado: só `admin_federacao`, com motivo.
+  Lançamentos e comprovantes são imutáveis (trigger), sem grant de escrita; tudo passa pelas RPCs.
+  Estorno: tipo oposto, mesma categoria e valor, número novo, no mesmo exercício; não se estorna duas vezes nem estorno.
+  Comprovante: o cliente envia ao Storage (política confere papel, código existente e caminho) e chama
+  `registrar_comprovante`, que lê tipo e tamanho do próprio Storage. Imagens viram JPEG (1600 px) no navegador.
+  Livro caixa em PDF gerado no navegador com `pdf-lib` (MIT).
 - Testes pgTAP para cada política: quem pode e quem **não** pode.
 
 ## 5. Estrutura de pastas

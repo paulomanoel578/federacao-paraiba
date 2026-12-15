@@ -28,10 +28,13 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
     (`npm run verificar:isolamento`), que inclui sócios.
 
 ## Fase 4: Tesouraria
-- [ ] Exercícios, categorias, `registrar_lancamento`, estorno, fechamento
-- [ ] Upload com compressão e renomeação; download assinado
-- [ ] Saldo, resumos, PDF e CSV
+- [x] Exercícios, categorias, `registrar_lancamento`, estorno, fechamento (reabertura só pelo admin)
+- [x] Upload com compressão e renomeação; download assinado
+- [x] Saldo, resumos, PDF e CSV
 - **Validar:** critérios de aceite de `requisitos.md`, incluindo 20 lançamentos simultâneos
+  - Validado em 15/12/2026: 153 testes pgTAP (54 da Fase 4), 77 Vitest, 9 e2e, `npm run verificar:isolamento`
+    (inclui tesouraria e Storage) e `npm run verificar:concorrencia` (20 simultâneos, números distintos e consecutivos);
+    tela conferida em 390 px e 1280 px.
 
 ## Fase 5: Contribuições e per capita
 - [ ] Mensalidade/anuidade, cobranças, baixa gerando entrada

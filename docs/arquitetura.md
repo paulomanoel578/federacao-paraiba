@@ -79,6 +79,13 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
 - Ordem das telas internas: login → recusado → termo de privacidade → espera (pendente) → painel.
 - Federação enxerga **totais** das UMPs (sócios ativos, per capita, envios) por views ou funções agregadas. **Não** lê nomes de sócios nem lançamentos (confirmado em 14/12/2026).
 - Somente `admin_federacao` cria vínculos. Ninguém altera o próprio papel.
+- Sócios (Fase 3): o secretário gerencia; presidente e tesoureiro da UMP só leem; o sócio lê o próprio cadastro.
+  O cliente não grava `perfil_id` (grant por coluna). Sócio não muda de UMP. Não se apaga sócio: sai por
+  desligamento; exclusão só corrige cadastro feito por engano no mesmo dia. Duplicidade (nome + nascimento) é recusada.
+- A auditoria de `socios` guarda dados pessoais: só o presidente e o secretário da UMP leem; a federação não.
+- Importação de sócios por CSV: lida e validada no navegador; gravada num único insert (tudo ou nada).
+  A exportação neutraliza fórmulas (injeção de CSV).
+- `configuracoes` (linha única, só o admin altera): faixa etária de referência, padrão 19 a 35.
 - Políticas de Storage seguem as mesmas regras das tabelas (primeiro segmento do caminho = `ump_id`).
 - Auditoria por trigger em `vinculos`, `socios`, `lancamentos`, `per_capita` e `repasses`.
 - Validar tipo real e tamanho dos arquivos no servidor.

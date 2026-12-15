@@ -22,8 +22,10 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
     diretoria com consentimento); os 223 centróides caem dentro do próprio município (checado em `tools/gerar_centroides.py`).
 
 ## Fase 3: Sócios
-- [ ] Cadastro, categorias, aviso de faixa etária, aniversariantes, importação CSV
+- [x] Cadastro, categorias, aviso de faixa etária, aniversariantes, importação CSV
 - **Validar:** secretário da UMP A não vê sócio da UMP B
+  - Validado em 14/12/2026: 99 testes pgTAP (32 da Fase 3), 65 Vitest, 7 e2e e a checagem pela API
+    (`npm run verificar:isolamento`), que inclui sócios.
 
 ## Fase 4: Tesouraria
 - [ ] Exercícios, categorias, `registrar_lancamento`, estorno, fechamento
@@ -69,4 +71,6 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
 - [ ] Cliente OAuth do Google na conta institucional (passo a passo em `docs/configurar-google-oauth.md`)
 - [ ] Revisão do termo de privacidade pela diretoria (`src/features/auth/termo/termo-v1.md`)
 - [ ] PDF atual do GTSI
-- [ ] E-mail institucional e lista de UMPs
+- [x] E-mail institucional: federacaoparaibaump@gmail.com (contas de Google, Supabase, Cloudflare e GitHub ficam nele)
+- [ ] Recuperar a senha desse e-mail, trocá-la e conferir telefone/e-mail de recuperação (bloqueia o OAuth)
+- [ ] Lista de UMPs reais (nome, igreja, cidade), cadastrada pelo app

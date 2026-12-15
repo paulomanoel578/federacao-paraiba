@@ -75,5 +75,5 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
 - [ ] Revisão do termo de privacidade pela diretoria (`src/features/auth/termo/termo-v1.md`)
 - [ ] PDF atual do GTSI
 - [x] E-mail institucional: federacaoparaibaump@gmail.com (contas de Google, Supabase, Cloudflare e GitHub ficam nele)
-- [ ] Recuperar a senha desse e-mail, trocá-la e conferir telefone/e-mail de recuperação (bloqueia o OAuth)
+- [x] Recuperar a senha desse e-mail, trocá-la e conferir telefone/e-mail de recuperação (15/12/2026; verificação em duas etapas ativa)
 - [ ] Lista de UMPs reais (nome, igreja, cidade), cadastrada pelo app

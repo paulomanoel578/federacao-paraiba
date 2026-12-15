@@ -9,6 +9,7 @@ import { PaginaEmConstrucao } from '../features/publico/PaginaEmConstrucao'
 import { PaginaFederacao } from '../features/publico/PaginaFederacao'
 import { PaginaInicial } from '../features/publico/PaginaInicial'
 import { PaginaUmps } from '../features/publico/PaginaUmps'
+import { PaginaSocios } from '../features/socios/PaginaSocios'
 import { AdminUmps } from '../features/umps/AdminUmps'
 import { LayoutInterno } from './layouts/LayoutInterno'
 import { LayoutPublico } from './layouts/LayoutPublico'
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
           { path: 'admin/usuarios', element: <PainelUsuarios /> },
           { path: 'admin/umps', element: <AdminUmps /> },
           { path: 'diretoria', element: <PaginaDiretoria /> },
+          { path: 'socios', element: <PaginaSocios /> },
         ],
       },
     ],

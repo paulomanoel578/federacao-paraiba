@@ -2,7 +2,8 @@ import { Link } from 'react-router'
 
 import { Cartao } from '../../components/Cartao'
 import { formatarDataISO } from '../../lib/datas'
-import { ROTULO_PAPEL } from './papeis'
+import { ConfigFaixaEtaria, TotaisSocios } from '../socios/PainelFederacao'
+import { ehPapelFederacao, ROTULO_PAPEL } from './papeis'
 import { usePerfil } from './usePerfil'
 
 export function Painel() {
@@ -10,6 +11,10 @@ export function Painel() {
   if (!perfil) return null
   const editaDiretoria =
     perfil.ehAdmin || perfil.vinculos.some((v) => v.papel === 'presidente_ump' || v.papel === 'secretario_ump')
+  const veSocios = perfil.vinculos.some((v) =>
+    ['secretario_ump', 'presidente_ump', 'tesoureiro_ump'].includes(v.papel),
+  )
+  const daFederacao = perfil.vinculos.some((v) => ehPapelFederacao(v.papel))
   const atalhos = [
     ...(perfil.ehAdmin
       ? [
@@ -18,6 +23,7 @@ export function Painel() {
         ]
       : []),
     ...(editaDiretoria ? [{ para: '/app/diretoria', rotulo: 'Diretoria' }] : []),
+    ...(veSocios ? [{ para: '/app/socios', rotulo: 'Sócios' }] : []),
   ]
 
   return (
@@ -54,6 +60,9 @@ export function Painel() {
           </ul>
         </Cartao>
       )}
+
+      {daFederacao && <TotaisSocios />}
+      {perfil.ehAdmin && <ConfigFaixaEtaria />}
     </div>
   )
 }

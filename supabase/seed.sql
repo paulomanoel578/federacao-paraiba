@@ -6,3 +6,9 @@ insert into public.umps (id, nome, igreja, cidade, codigo_ibge, status) values
   ('11111111-1111-4111-8111-111111111111', 'UMP Mandacaru', 'Igreja Presbiteriana do Mandacaru (fictício)', 'João Pessoa', '2507507', 'ativa'),
   ('22222222-2222-4222-8222-222222222222', 'UMP Cabedelo', 'Igreja Presbiteriana de Cabedelo (fictício)', 'Cabedelo', '2503209', 'ativa'),
   ('33333333-3333-4333-8333-333333333333', 'UMP Memorial', 'Igreja Presbiteriana Memorial (fictício)', 'João Pessoa', '2507507', 'desativada');
+
+-- Diretoria fictícia da federação (publicação com consentimento fictício, carimbado pelo trigger).
+insert into public.diretorias (ump_id, nome, cargo, ordem, gestao_inicio, publicar) values
+  (null, 'Pessoa Fictícia Um', 'Presidente', 1, '2026-01-01', true),
+  (null, 'Pessoa Fictícia Dois', 'Vice-presidente', 2, '2026-01-01', true),
+  (null, 'Pessoa Fictícia Três', 'Secretária executiva', 3, '2026-01-01', false);

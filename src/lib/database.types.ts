@@ -19,6 +19,38 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"diretorias": {
+                  Row: {
+                    "cargo": string,"consentimento_em": string | null,"consentimento_por": string | null,"criado_em": string,"criado_por": string | null,"foto_path": string | null,"gestao_fim": string | null,"gestao_inicio": string,"id": string,"instagram": string | null,"nome": string,"ordem": number,"publicar": boolean,"ump_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cargo": string,"consentimento_em"?: string | null,"consentimento_por"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"foto_path"?: string | null,"gestao_fim"?: string | null,"gestao_inicio": string,"id"?: string,"instagram"?: string | null,"nome": string,"ordem"?: number,"publicar"?: boolean,"ump_id"?: string | null
+                  }
+                  Update: {
+                    "cargo"?: string,"consentimento_em"?: string | null,"consentimento_por"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"foto_path"?: string | null,"gestao_fim"?: string | null,"gestao_inicio"?: string,"id"?: string,"instagram"?: string | null,"nome"?: string,"ordem"?: number,"publicar"?: boolean,"ump_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "diretorias_consentimento_por_fkey"
+      columns: ["consentimento_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "diretorias_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "diretorias_ump_id_fkey"
+      columns: ["ump_id"]
+isOneToOne: false
+      referencedRelation: "umps"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"perfis": {
                   Row: {
                     "criado_em": string,"criado_por": string | null,"email": string,"id": string,"nome": string,"status": Database["public"]['Enums']["status_perfil"],"termo_aceito_em": string | null,"termo_versao": string | null
@@ -35,14 +67,14 @@ export type Database = {
                   ]
                 },"umps": {
                   Row: {
-                    "cidade": string,"codigo_ibge": string | null,"criado_em": string,"criado_por": string | null,"data_organizacao": string | null,"id": string,"igreja": string,"logo_path": string | null,"nome": string,"redes_sociais": NonNullable<Json>,"status": Database["public"]['Enums']["status_ump"]
+                    "cidade": string,"codigo_ibge": string,"criado_em": string,"criado_por": string | null,"data_organizacao": string | null,"id": string,"igreja": string,"logo_path": string | null,"nome": string,"redes_sociais": NonNullable<Json>,"status": Database["public"]['Enums']["status_ump"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "cidade": string,"codigo_ibge"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"data_organizacao"?: string | null,"id"?: string,"igreja"?: string,"logo_path"?: string | null,"nome": string,"redes_sociais"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["status_ump"]
+                    "cidade": string,"codigo_ibge": string,"criado_em"?: string,"criado_por"?: string | null,"data_organizacao"?: string | null,"id"?: string,"igreja"?: string,"logo_path"?: string | null,"nome": string,"redes_sociais"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["status_ump"]
                   }
                   Update: {
-                    "cidade"?: string,"codigo_ibge"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"data_organizacao"?: string | null,"id"?: string,"igreja"?: string,"logo_path"?: string | null,"nome"?: string,"redes_sociais"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["status_ump"]
+                    "cidade"?: string,"codigo_ibge"?: string,"criado_em"?: string,"criado_por"?: string | null,"data_organizacao"?: string | null,"id"?: string,"igreja"?: string,"logo_path"?: string | null,"nome"?: string,"redes_sociais"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["status_ump"]
                   }
                   Relationships: [
                     {

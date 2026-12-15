@@ -5,10 +5,10 @@ select plan(40);
 -- ---------------------------------------------------------------------------
 -- Cenário (como postgres)
 -- ---------------------------------------------------------------------------
-insert into public.umps (id, nome, cidade, status) values
-  ('aaaaaaaa-0000-4000-8000-00000000000a', 'UMP Teste A', 'Cidade A', 'ativa'),
-  ('bbbbbbbb-0000-4000-8000-00000000000b', 'UMP Teste B', 'Cidade B', 'ativa'),
-  ('dddddddd-0000-4000-8000-00000000000d', 'UMP Teste Desativada', 'Cidade D', 'desativada');
+insert into public.umps (id, nome, cidade, codigo_ibge, status) values
+  ('aaaaaaaa-0000-4000-8000-00000000000a', 'UMP Teste A', 'João Pessoa', '2507507', 'ativa'),
+  ('bbbbbbbb-0000-4000-8000-00000000000b', 'UMP Teste B', 'Cabedelo', '2503209', 'ativa'),
+  ('dddddddd-0000-4000-8000-00000000000d', 'UMP Teste Desativada', 'Santa Rita', '2513703', 'desativada');
 
 insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data) values
   ('a0000000-0000-4000-8000-000000000000', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'admin@pgtap.test', '{"full_name":"Admin Teste"}'),
@@ -95,7 +95,7 @@ select ok(not privado.tem_papel('bbbbbbbb-0000-4000-8000-00000000000b', array['s
 select is((select count(*)::int from public.vinculos where perfil_id <> 'a1000000-0000-4000-8000-000000000000'), 0,
   'secretário só vê os próprios vínculos');
 select is((select count(*)::int from public.perfis), 1, 'secretário só vê o próprio perfil');
-select throws_ok($$ insert into public.umps (nome, cidade) values ('UMP Intrusa', 'Cidade X') $$,
+select throws_ok($$ insert into public.umps (nome, cidade, codigo_ibge) values ('UMP Intrusa', 'Cabedelo', '2503209') $$,
   '42501', null, 'secretário não cria UMP');
 select is_empty($$ update public.umps set nome = 'Hackeada' where id = 'bbbbbbbb-0000-4000-8000-00000000000b' returning id $$,
   'secretário não altera UMP');

@@ -19,6 +19,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"configuracoes": {
+                  Row: {
+                    "criado_em": string,"criado_por": string | null,"faixa_idade_max": number,"faixa_idade_min": number,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"criado_por"?: string | null,"faixa_idade_max"?: number,"faixa_idade_min"?: number,"id"?: string
+                  }
+                  Update: {
+                    "criado_em"?: string,"criado_por"?: string | null,"faixa_idade_max"?: number,"faixa_idade_min"?: number,"id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "configuracoes_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"diretorias": {
                   Row: {
                     "cargo": string,"consentimento_em": string | null,"consentimento_por": string | null,"criado_em": string,"criado_por": string | null,"foto_path": string | null,"gestao_fim": string | null,"gestao_inicio": string,"id": string,"instagram": string | null,"nome": string,"ordem": number,"publicar": boolean,"ump_id": string | null
@@ -64,6 +84,38 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"socios": {
+                  Row: {
+                    "admitido_em": string,"categoria": Database["public"]['Enums']["categoria_socio"],"criado_em": string,"criado_por": string | null,"data_nascimento": string,"desligado_em": string | null,"email": string | null,"id": string,"nome": string,"perfil_id": string | null,"situacao": Database["public"]['Enums']["situacao_socio"],"telefone": string | null,"ump_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admitido_em": string,"categoria"?: Database["public"]['Enums']["categoria_socio"],"criado_em"?: string,"criado_por"?: string | null,"data_nascimento": string,"desligado_em"?: string | null,"email"?: string | null,"id"?: string,"nome": string,"perfil_id"?: string | null,"situacao"?: Database["public"]['Enums']["situacao_socio"],"telefone"?: string | null,"ump_id": string
+                  }
+                  Update: {
+                    "admitido_em"?: string,"categoria"?: Database["public"]['Enums']["categoria_socio"],"criado_em"?: string,"criado_por"?: string | null,"data_nascimento"?: string,"desligado_em"?: string | null,"email"?: string | null,"id"?: string,"nome"?: string,"perfil_id"?: string | null,"situacao"?: Database["public"]['Enums']["situacao_socio"],"telefone"?: string | null,"ump_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "socios_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "socios_perfil_id_fkey"
+      columns: ["perfil_id"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "socios_ump_id_fkey"
+      columns: ["ump_id"]
+isOneToOne: false
+      referencedRelation: "umps"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"umps": {
                   Row: {
@@ -137,10 +189,15 @@ isOneToOne: false
                            },
 "recusar_usuario":
 { Args: { "p_perfil": string }; Returns: undefined
+                           },
+"totais_socios":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "ativos": number,"cooperadores": number,"ump_id": string,"ump_nome": string,"ump_status": Database["public"]['Enums']["status_ump"]
+            }[]
                            }
           }
           Enums: {
-            "papel": "admin_federacao"|"tesoureiro_federacao"|"mesa_federacao"|"presidente_ump"|"secretario_ump"|"tesoureiro_ump"|"socio","status_perfil": "pendente"|"ativo"|"bloqueado","status_ump": "ativa"|"desativada"
+            "categoria_socio": "ativo"|"cooperador","papel": "admin_federacao"|"tesoureiro_federacao"|"mesa_federacao"|"presidente_ump"|"secretario_ump"|"tesoureiro_ump"|"socio","situacao_socio": "arrolado"|"desligado","status_perfil": "pendente"|"ativo"|"bloqueado","status_ump": "ativa"|"desativada"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -256,7 +313,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "papel": ["admin_federacao", "tesoureiro_federacao", "mesa_federacao", "presidente_ump", "secretario_ump", "tesoureiro_ump", "socio"],"status_perfil": ["pendente", "ativo", "bloqueado"],"status_ump": ["ativa", "desativada"]
+            "categoria_socio": ["ativo", "cooperador"],"papel": ["admin_federacao", "tesoureiro_federacao", "mesa_federacao", "presidente_ump", "secretario_ump", "tesoureiro_ump", "socio"],"situacao_socio": ["arrolado", "desligado"],"status_perfil": ["pendente", "ativo", "bloqueado"],"status_ump": ["ativa", "desativada"]
           }
         }
 } as const

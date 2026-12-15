@@ -1,7 +1,8 @@
+import { useEffect } from 'react'
 import { Navigate, Outlet } from 'react-router'
 
 import { decidirAcesso } from './acesso'
-import { useAuth } from './sessao'
+import { sair, useAuth } from './sessao'
 import { TelaAviso } from './TelaAviso'
 import { TelaTermo } from './TelaTermo'
 import { usePerfil } from './usePerfil'
@@ -10,12 +11,25 @@ import { usePerfil } from './usePerfil'
 export function GuardaApp() {
   const { sessao, carregando } = useAuth()
   const perfil = usePerfil()
+  // Sessão de uma conta que não existe mais (removida): o perfil some; volta ao login.
+  const contaRemovida = perfil.isError && (perfil.error as { code?: string }).code === 'PGRST116'
+  useEffect(() => {
+    if (contaRemovida) void sair()
+  }, [contaRemovida])
 
   if (perfil.isError) {
     return (
-      <p role="alert" className="text-center">
-        Não foi possível carregar seu perfil. Recarregue a página.
-      </p>
+      <div role="alert" className="py-10 text-center">
+        <p>Não foi possível carregar seu perfil.</p>
+        <div className="mt-4 flex justify-center gap-3">
+          <button type="button" onClick={() => perfil.refetch()} className="rounded-md border border-texto/30 px-4 py-2 font-semibold hover:bg-fundo">
+            Tentar de novo
+          </button>
+          <button type="button" onClick={() => void sair()} className="rounded-md bg-destaque px-4 py-2 font-semibold text-branco hover:bg-destaque-escuro">
+            Entrar novamente
+          </button>
+        </div>
+      </div>
     )
   }
 

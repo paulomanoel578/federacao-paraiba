@@ -15,8 +15,13 @@ export function validarImagem(arquivo: File): string | null {
   return null
 }
 
-/** Redimensiona e converte para WebP. `max` = lado maior em px (padrão do projeto: 1600). */
-export async function comprimirImagem(arquivo: File, max = 1600, qualidade = 0.85): Promise<Blob> {
+/** Redimensiona e converte (WebP por padrão). `max` = lado maior em px (padrão do projeto: 1600). */
+export async function comprimirImagem(
+  arquivo: File,
+  max = 1600,
+  qualidade = 0.85,
+  formato: 'image/webp' | 'image/jpeg' = 'image/webp',
+): Promise<Blob> {
   const erro = validarImagem(arquivo)
   if (erro) throw new Error(erro)
   const bitmap = await createImageBitmap(arquivo)
@@ -26,9 +31,14 @@ export async function comprimirImagem(arquivo: File, max = 1600, qualidade = 0.8
   canvas.height = altura
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Navegador sem suporte a canvas.')
+  if (formato === 'image/jpeg') {
+    // JPEG não tem transparência: fundo branco em vez de preto.
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, largura, altura)
+  }
   ctx.drawImage(bitmap, 0, 0, largura, altura)
   bitmap.close()
   return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Falha ao comprimir a imagem.'))), 'image/webp', qualidade),
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Falha ao comprimir a imagem.'))), formato, qualidade),
   )
 }

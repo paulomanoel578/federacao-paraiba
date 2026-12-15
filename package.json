@@ -19,6 +19,7 @@
     "admin:inicial": "node scripts/admin-inicial.mjs",
     "semear:local": "node scripts/semear-local.mjs",
     "verificar:isolamento": "node scripts/verificar-isolamento.mjs",
+    "verificar:concorrencia": "node scripts/verificar-concorrencia.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "@hookform/resolvers": "^7.0.18",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
+    "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",

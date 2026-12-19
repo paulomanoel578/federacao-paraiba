@@ -97,6 +97,15 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
   Comprovante: o cliente envia ao Storage (política confere papel, código existente e caminho) e chama
   `registrar_comprovante`, que lê tipo e tamanho do próprio Storage. Imagens viram JPEG (1600 px) no navegador.
   Livro caixa em PDF gerado no navegador com `pdf-lib` (MIT).
+- Contribuições e per capita (Fase 5, decidido em 19/12/2026): o tesoureiro da UMP define a contribuição
+  (`config_contribuicao`, uma linha por vigência; não muda competência já cobrada), gera cobranças por competência
+  (idempotente; arrolados, cooperadores conforme a UMP), dá baixa (cria a entrada "Contribuições dos sócios" pela mesma
+  numeração atômica) e isenta com motivo. Estornar a baixa reabre a cobrança. O presidente só lê; o sócio lê as próprias
+  cobranças se o admin ligou o cadastro à conta (`ligar_socio_conta`). A federação não lê cobranças.
+  Per capita: o `tesoureiro_federacao` define valor, corte e prazo e congela a partir da data de corte (contagem por
+  admissão/desligamento na data; categoria do cadastro no momento; cooperadores só se `conta_cooperadores`, **[CONFIRMAR]**).
+  O tesoureiro da UMP registra o repasse (saída "Per capita à federação"); a federação confirma. Estorno de repasse
+  registrado volta a pendente; de repasse confirmado é recusado. Cobranças, per capita e repasses não se apagam.
 - Testes pgTAP para cada política: quem pode e quem **não** pode.
 
 ## 5. Estrutura de pastas

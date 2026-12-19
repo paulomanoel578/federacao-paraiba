@@ -633,6 +633,37 @@ begin
 end;
 $$;
 
+-- ---------------------------------------------------------------------------
+-- Ligar o cadastro de sócio à conta do próprio sócio (para ele ver a sua situação).
+-- Só o admin da federação; a conta precisa ter vínculo vigente de sócio na mesma UMP.
+-- ---------------------------------------------------------------------------
+create function public.ligar_socio_conta(p_socio_id uuid, p_perfil_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_ump uuid;
+begin
+  if not privado.eh_admin() then
+    raise exception 'Somente o administrador da federação liga sócio a conta' using errcode = '42501';
+  end if;
+  select ump_id into v_ump from public.socios where id = p_socio_id;
+  if not found then
+    raise exception 'Sócio não encontrado' using errcode = '22023';
+  end if;
+  if p_perfil_id is not null and not exists (
+    select 1 from public.vinculos v join public.perfis p on p.id = v.perfil_id
+     where v.perfil_id = p_perfil_id and v.ump_id = v_ump and v.papel = 'socio' and p.status = 'ativo'
+       and v.encerrado_em is null and v.inicio <= privado.hoje() and (v.fim is null or v.fim >= privado.hoje())
+  ) then
+    raise exception 'A conta precisa ter vínculo de sócio nesta UMP' using errcode = '22023';
+  end if;
+  update public.socios set perfil_id = p_perfil_id where id = p_socio_id;
+end;
+$$;
+
 do $$
 declare
   f text;
@@ -647,7 +678,8 @@ begin
     'public.congelar_per_capita(integer)',
     'public.registrar_repasse(uuid, date, public.forma_pagamento)',
     'public.confirmar_repasse(uuid)',
-    'public.estornar_lancamento(uuid, text)'
+    'public.estornar_lancamento(uuid, text)',
+    'public.ligar_socio_conta(uuid, uuid)'
   ] loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to authenticated', f);

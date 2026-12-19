@@ -37,9 +37,13 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
     tela conferida em 390 px e 1280 px.
 
 ## Fase 5: Contribuições e per capita
-- [ ] Mensalidade/anuidade, cobranças, baixa gerando entrada
-- [ ] Per capita da federação, data de corte, repasse e confirmação
+- [x] Mensalidade/anuidade, cobranças, baixa gerando entrada
+- [x] Per capita da federação, data de corte, repasse e confirmação
 - **Validar:** conferir os valores de uma UMP fictícia contra uma planilha
+  - Validado em 19/12/2026: 228 testes pgTAP (75 da Fase 5), 93 Vitest (com as planilhas fictícias de contribuições
+    e per capita em `contribuicoes.test.ts` e `percapita.test.ts`), 12 e2e e `npm run verificar:isolamento`
+    (inclui cobranças, configuração e repasses); telas conferidas em 390 px e 1280 px.
+  - Pendente: tela para o admin ligar o cadastro de sócio à conta (a RPC `ligar_socio_conta` já existe).
 
 ## Fase 6: Programações
 - [ ] CRUD com imagem, calendário, visibilidade

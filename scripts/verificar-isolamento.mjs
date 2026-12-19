@@ -72,7 +72,7 @@ conferir('secretário A liga sócio a uma conta', await secA.from('socios').upda
 conferir('secretário A chama totais da federação', await secA.rpc('totais_socios'), 'negado')
 
 const admin = await como('admin@exemplo.test')
-conferir('admin lê todos os perfis', await admin.from('perfis').select('id'), 5)
+conferir('admin lê todos os perfis', await admin.from('perfis').select('id'), 7)
 conferir('admin lê nomes de sócios', await admin.from('socios').select('nome'), 'vazio')
 conferir('admin lê sócios pela auditoria', await admin.from('auditoria').select('id').eq('tabela', 'socios'), 'vazio')
 conferir('admin lê totais de sócios', await admin.rpc('totais_socios'), 3)
@@ -100,6 +100,32 @@ conferir('secretário A lê lançamentos', await secA.from('lancamentos').select
 conferir('presidente A lê lançamentos', await (await como('presidente.a@exemplo.test')).from('lancamentos').select('id'), 1)
 conferir('admin lê lançamentos', await admin.from('lancamentos').select('id'), 'vazio')
 conferir('admin lê totais da tesouraria', await admin.rpc('totais_tesouraria', { p_ano: ano }), 3)
+
+// Contribuições e per capita
+const competencia = `${hoje.slice(0, 7)}-01`
+await tesA.rpc('definir_contribuicao', { p_ump: MANDACARU, p_modalidade: 'mensal', p_valor_centavos: 1000, p_inclui_cooperadores: true, p_vigente_desde: competencia })
+conferir('tesoureiro A gera cobranças', await tesA.rpc('gerar_cobrancas', { p_ump: MANDACARU, p_competencia: competencia }), 1)
+conferir('tesoureiro A lê cobranças da própria UMP', await tesA.from('cobrancas').select('id').eq('ump_id', MANDACARU), 1)
+conferir('anônimo lê cobranças', await anon.from('cobrancas').select('*'), 'negado')
+conferir('anônimo lê per capita', await anon.from('per_capita').select('*'), 'negado')
+conferir('pendente lê per capita', await pend.from('per_capita').select('*'), 'vazio')
+conferir('tesoureiro B lê cobranças da UMP A', await tesB.from('cobrancas').select('id').eq('ump_id', MANDACARU), 'vazio')
+conferir('tesoureiro B lê configuração da UMP A', await tesB.from('config_contribuicao').select('id').eq('ump_id', MANDACARU), 'vazio')
+conferir('tesoureiro B gera cobranças na UMP A', await tesB.rpc('gerar_cobrancas', { p_ump: MANDACARU, p_competencia: competencia }), 'negado')
+conferir('tesoureiro B define contribuição da UMP A', await tesB.rpc('definir_contribuicao', { p_ump: MANDACARU, p_modalidade: 'mensal', p_valor_centavos: 1 }), 'negado')
+const cobA = (await tesA.from('cobrancas').select('id').eq('ump_id', MANDACARU).limit(1)).data?.[0]
+conferir('tesoureiro B dá baixa em cobrança da UMP A', await tesB.rpc('baixar_cobranca', { p_cobranca_id: cobA?.id, p_data: hoje, p_forma_pagamento: 'pix' }), 'negado')
+conferir('tesoureiro A insere cobrança direto', await tesA.from('cobrancas').insert({ ump_id: MANDACARU, socio_id: cobA?.id, competencia, modalidade: 'mensal', valor_centavos: 1 }), 'negado')
+conferir('tesoureiro A altera cobrança direto', await tesA.from('cobrancas').update({ status: 'isenta' }).eq('ump_id', MANDACARU).select(), 'negado')
+conferir('secretário A lê cobranças', await secA.from('cobrancas').select('id'), 'vazio')
+conferir('admin lê cobranças', await admin.from('cobrancas').select('id'), 'vazio')
+conferir('tesoureiro A define o per capita', await tesA.rpc('definir_per_capita', { p_ano: ano + 1, p_valor_centavos: 1, p_data_corte: hoje, p_prazo: hoje }), 'negado')
+conferir('admin define o per capita', await admin.rpc('definir_per_capita', { p_ano: ano + 1, p_valor_centavos: 1, p_data_corte: hoje, p_prazo: hoje }), 'negado')
+conferir('tesoureiro B lê repasses da UMP A', await tesB.from('repasses').select('id').eq('ump_id', MANDACARU), 'vazio')
+const socio = await como('socio.a@exemplo.test')
+conferir('sócio lê cobranças de outros sócios', await socio.from('cobrancas').select('id, socios!inner(perfil_id)').neq('socios.perfil_id', (await socio.auth.getUser()).data.user.id), 'vazio')
+conferir('sócio lê a configuração', await socio.from('config_contribuicao').select('id'), 'vazio')
+conferir('sócio lê repasses', await socio.from('repasses').select('id'), 'vazio')
 
 console.log(falhas ? `\n${falhas} falha(s).` : '\nIsolamento conferido.')
 process.exit(falhas ? 1 : 0)

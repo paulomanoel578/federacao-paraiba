@@ -1,7 +1,13 @@
 -- Fase 5: contribuições e per capita. Configuração, geração idempotente, baixa gerando entrada, isenção,
 -- estorno reabrindo cobrança e repasse, congelamento na data de corte, papéis e isolamento entre UMPs.
 begin;
-select plan(71);
+select plan(75);
+
+-- O per capita é global por ano: começa sem o que os e2e locais tenham criado (tudo volta no rollback).
+set local session_replication_role = replica;
+delete from public.repasses;
+delete from public.per_capita;
+set local session_replication_role = origin;
 
 insert into public.umps (id, nome, cidade, codigo_ibge, status) values
   ('aaaaaaaa-0000-4000-8000-00000000000a', 'UMP Teste A', 'João Pessoa', '2507507', 'ativa'),
@@ -251,6 +257,19 @@ reset role;
 set local role anon;
 set local request.jwt.claims to '{"role":"anon"}';
 select throws_ok($$ select count(*) from public.cobrancas $$, '42501', null, 'anônimo não lê cobranças');
+reset role;
+
+-- Ligar sócio a conta: só o admin, e a conta precisa ser sócia da mesma UMP
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"a3000000-0000-4000-8000-000000000000","role":"authenticated"}';
+select throws_ok($$ select public.ligar_socio_conta('52000000-0000-4000-8000-00000000000a', 'a4000000-0000-4000-8000-000000000000') $$,
+  '42501', null, 'secretário não liga sócio a conta');
+set local request.jwt.claims to '{"sub":"a0000000-0000-4000-8000-000000000000","role":"authenticated"}';
+select throws_ok($$ select public.ligar_socio_conta('52000000-0000-4000-8000-00000000000a', 'a1000000-0000-4000-8000-000000000000') $$,
+  '22023', null, 'conta sem vínculo de sócio na UMP é recusada');
+select throws_ok($$ select public.ligar_socio_conta('50000000-0000-4000-8000-00000000000b', 'a4000000-0000-4000-8000-000000000000') $$,
+  '22023', null, 'sócio de outra UMP é recusado');
+select lives_ok($$ select public.ligar_socio_conta('51000000-0000-4000-8000-00000000000a', null) $$, 'admin desfaz a ligação');
 reset role;
 
 -- UMP desativada: somente leitura

@@ -674,6 +674,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"ligar_socio_conta":
+{ Args: { "p_perfil_id": string,"p_socio_id": string }; Returns: undefined
+                           },
 "reabrir_exercicio":
 { Args: { "p_ano": number,"p_motivo": string,"p_ump": string }; Returns: {
               "ano": number,

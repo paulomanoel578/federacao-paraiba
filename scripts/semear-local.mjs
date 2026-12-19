@@ -6,6 +6,8 @@
 //   tesoureiro.a@exemplo.test   tesoureiro_ump da UMP Mandacaru
 //   tesoureiro.b@exemplo.test   tesoureiro_ump da UMP Cabedelo
 //   presidente.a@exemplo.test   presidente_ump da UMP Mandacaru
+//   tesoureiro.fed@exemplo.test tesoureiro_federacao
+//   socio.a@exemplo.test        socio da UMP Mandacaru, ligado ao cadastro fictício "Ana Fictícia da Silva"
 //   pendente@exemplo.test       pendente (aguardando alocação)
 // Senha de todas: SENHA_LOCAL abaixo.
 import { createClient } from '@supabase/supabase-js'
@@ -50,6 +52,8 @@ const secA = await criarUsuario('secretario.a@exemplo.test', 'Secretária Fictí
 const tesA = await criarUsuario('tesoureiro.a@exemplo.test', 'Tesoureira Fictícia')
 const tesB = await criarUsuario('tesoureiro.b@exemplo.test', 'Tesoureiro Fictício')
 const presA = await criarUsuario('presidente.a@exemplo.test', 'Presidente Fictícia')
+const tesFed = await criarUsuario('tesoureiro.fed@exemplo.test', 'Tesoureiro Federação Fictício')
+const socioA = await criarUsuario('socio.a@exemplo.test', 'Ana Fictícia da Silva')
 await criarUsuario('pendente@exemplo.test', 'Pessoa Pendente')
 
 ok(await servico.rpc('definir_admin_inicial', { p_email: 'admin@exemplo.test' }))
@@ -62,5 +66,12 @@ ok(await admin.rpc('alocar_usuario', { p_perfil: secA, p_ump: MANDACARU, p_papel
 ok(await admin.rpc('alocar_usuario', { p_perfil: tesA, p_ump: MANDACARU, p_papel: 'tesoureiro_ump' }))
 ok(await admin.rpc('alocar_usuario', { p_perfil: tesB, p_ump: CABEDELO, p_papel: 'tesoureiro_ump' }))
 ok(await admin.rpc('alocar_usuario', { p_perfil: presA, p_ump: MANDACARU, p_papel: 'presidente_ump' }))
+ok(await admin.rpc('alocar_usuario', { p_perfil: tesFed, p_papel: 'tesoureiro_federacao' }))
+ok(await admin.rpc('alocar_usuario', { p_perfil: socioA, p_ump: MANDACARU, p_papel: 'socio' }))
+
+// Ligar o cadastro de sócio à conta é tarefa do admin da federação (o cliente não grava perfil_id).
+const ana = await servico.from('socios').select('id').eq('ump_id', MANDACARU).eq('nome', 'Ana Fictícia da Silva').single()
+if (ana.error) throw ana.error
+ok(await admin.rpc('ligar_socio_conta', { p_socio_id: ana.data.id, p_perfil_id: socioA }))
 
 console.log(`Contas fictícias prontas (senha: ${SENHA_LOCAL}).`)

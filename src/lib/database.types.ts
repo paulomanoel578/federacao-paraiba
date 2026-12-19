@@ -315,6 +315,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"programacoes": {
+                  Row: {
+                    "cancelada": boolean,"criado_em": string,"criado_por": string | null,"descricao": string | null,"fim": string | null,"id": string,"imagem_path": string | null,"inicio": string,"local": string | null,"responsavel": string | null,"titulo": string,"ump_id": string | null,"visibilidade": Database["public"]['Enums']["visibilidade_programacao"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelada"?: boolean,"criado_em"?: string,"criado_por"?: string | null,"descricao"?: string | null,"fim"?: string | null,"id"?: string,"imagem_path"?: string | null,"inicio": string,"local"?: string | null,"responsavel"?: string | null,"titulo": string,"ump_id"?: string | null,"visibilidade"?: Database["public"]['Enums']["visibilidade_programacao"]
+                  }
+                  Update: {
+                    "cancelada"?: boolean,"criado_em"?: string,"criado_por"?: string | null,"descricao"?: string | null,"fim"?: string | null,"id"?: string,"imagem_path"?: string | null,"inicio"?: string,"local"?: string | null,"responsavel"?: string | null,"titulo"?: string,"ump_id"?: string | null,"visibilidade"?: Database["public"]['Enums']["visibilidade_programacao"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "programacoes_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "programacoes_ump_id_fkey"
+      columns: ["ump_id"]
+isOneToOne: false
+      referencedRelation: "umps"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"repasses": {
                   Row: {
                     "ano": number,"confirmado_em": string | null,"confirmado_por": string | null,"criado_em": string,"criado_por": string | null,"id": string,"lancamento_id": string | null,"qtd_ativos": number,"registrado_em": string | null,"status": Database["public"]['Enums']["status_repasse"],"ump_id": string,"valor_devido_centavos": number
@@ -543,6 +569,11 @@ isOneToOne: false
       } },
 "congelar_per_capita":
 { Args: { "p_ano": number }; Returns: number
+                           },
+"contas_de_socio":
+{ Args: { "p_ump": string }; Returns: {
+              "email": string,"nome": string,"perfil_id": string,"socio_id": string
+            }[]
                            },
 "definir_admin_inicial":
 { Args: { "p_email": string }; Returns: string
@@ -785,7 +816,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "categoria_socio": "ativo"|"cooperador","forma_pagamento": "dinheiro"|"pix"|"transferencia"|"cartao"|"outro","modalidade_contribuicao": "mensal"|"anual","papel": "admin_federacao"|"tesoureiro_federacao"|"mesa_federacao"|"presidente_ump"|"secretario_ump"|"tesoureiro_ump"|"socio","situacao_socio": "arrolado"|"desligado","status_cobranca": "pendente"|"paga"|"isenta","status_perfil": "pendente"|"ativo"|"bloqueado","status_repasse": "pendente"|"registrado"|"confirmado","status_ump": "ativa"|"desativada","tipo_lancamento": "entrada"|"saida"
+            "categoria_socio": "ativo"|"cooperador","forma_pagamento": "dinheiro"|"pix"|"transferencia"|"cartao"|"outro","modalidade_contribuicao": "mensal"|"anual","papel": "admin_federacao"|"tesoureiro_federacao"|"mesa_federacao"|"presidente_ump"|"secretario_ump"|"tesoureiro_ump"|"socio","situacao_socio": "arrolado"|"desligado","status_cobranca": "pendente"|"paga"|"isenta","status_perfil": "pendente"|"ativo"|"bloqueado","status_repasse": "pendente"|"registrado"|"confirmado","status_ump": "ativa"|"desativada","tipo_lancamento": "entrada"|"saida","visibilidade_programacao": "publica"|"interna"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -901,7 +932,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "categoria_socio": ["ativo", "cooperador"],"forma_pagamento": ["dinheiro", "pix", "transferencia", "cartao", "outro"],"modalidade_contribuicao": ["mensal", "anual"],"papel": ["admin_federacao", "tesoureiro_federacao", "mesa_federacao", "presidente_ump", "secretario_ump", "tesoureiro_ump", "socio"],"situacao_socio": ["arrolado", "desligado"],"status_cobranca": ["pendente", "paga", "isenta"],"status_perfil": ["pendente", "ativo", "bloqueado"],"status_repasse": ["pendente", "registrado", "confirmado"],"status_ump": ["ativa", "desativada"],"tipo_lancamento": ["entrada", "saida"]
+            "categoria_socio": ["ativo", "cooperador"],"forma_pagamento": ["dinheiro", "pix", "transferencia", "cartao", "outro"],"modalidade_contribuicao": ["mensal", "anual"],"papel": ["admin_federacao", "tesoureiro_federacao", "mesa_federacao", "presidente_ump", "secretario_ump", "tesoureiro_ump", "socio"],"situacao_socio": ["arrolado", "desligado"],"status_cobranca": ["pendente", "paga", "isenta"],"status_perfil": ["pendente", "ativo", "bloqueado"],"status_repasse": ["pendente", "registrado", "confirmado"],"status_ump": ["ativa", "desativada"],"tipo_lancamento": ["entrada", "saida"],"visibilidade_programacao": ["publica", "interna"]
           }
         }
 } as const

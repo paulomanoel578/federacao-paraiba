@@ -259,11 +259,11 @@ set local request.jwt.claims to '{"role":"anon"}';
 select throws_ok($$ select count(*) from public.cobrancas $$, '42501', null, 'anônimo não lê cobranças');
 reset role;
 
--- Ligar sócio a conta: só o admin, e a conta precisa ser sócia da mesma UMP
+-- Ligar sócio a conta: admin (ou secretário, Fase 6); a conta precisa ser sócia da mesma UMP
 set local role authenticated;
-set local request.jwt.claims to '{"sub":"a3000000-0000-4000-8000-000000000000","role":"authenticated"}';
+set local request.jwt.claims to '{"sub":"a1000000-0000-4000-8000-000000000000","role":"authenticated"}';
 select throws_ok($$ select public.ligar_socio_conta('52000000-0000-4000-8000-00000000000a', 'a4000000-0000-4000-8000-000000000000') $$,
-  '42501', null, 'secretário não liga sócio a conta');
+  '42501', null, 'tesoureiro não liga sócio a conta');
 set local request.jwt.claims to '{"sub":"a0000000-0000-4000-8000-000000000000","role":"authenticated"}';
 select throws_ok($$ select public.ligar_socio_conta('52000000-0000-4000-8000-00000000000a', 'a1000000-0000-4000-8000-000000000000') $$,
   '22023', null, 'conta sem vínculo de sócio na UMP é recusada');

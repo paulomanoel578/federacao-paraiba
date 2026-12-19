@@ -303,16 +303,21 @@ function FormEnvio({
         <input className={campo} inputMode="numeric" maxLength={4} {...form.register('ano')} />
         {erros.ano && <span className="text-sm text-destaque-escuro">{erros.ano.message}</span>}
       </label>
-      <label className="block sm:col-span-2">
-        <span className="font-semibold">Arquivo</span>
-        <input
-          type="file"
-          className={campo}
-          accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx"
-          onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
-        />
-        <span className="text-sm text-texto/70">PDF, JPG, PNG, Word ou Excel, até 10 MB. Depois de enviado, não se altera.</span>
-      </label>
+      <div className="sm:col-span-2">
+        <label className="block">
+          <span className="font-semibold">Arquivo</span>
+          <input
+            type="file"
+            className={campo}
+            aria-describedby="ajuda-arquivo-envio"
+            accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx"
+            onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+          />
+        </label>
+        <p id="ajuda-arquivo-envio" className="text-sm text-texto/70">
+          PDF, JPG, PNG, Word ou Excel, até 10 MB. Depois de enviado, não se altera.
+        </p>
+      </div>
       {erro && <p role="alert" className="text-destaque-escuro sm:col-span-2">{erro}</p>}
       <div className="flex gap-2 sm:col-span-2">
         <button type="submit" disabled={form.formState.isSubmitting} className={botaoPrincipal}>Enviar à federação</button>

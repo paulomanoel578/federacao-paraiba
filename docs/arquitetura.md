@@ -112,6 +112,12 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
   enxerga a programação que aponta para o arquivo (a política consulta `programacoes` com o RLS de quem pede).
 - Ligação sócio ↔ conta: `ligar_socio_conta`, pelo secretário da UMP (ou admin); `contas_de_socio` lista para o
   secretário só as contas com vínculo de sócio na UMP.
+- Documentos (Fase 7): bucket **privado** `documentos/{id}.{ext}`; só o admin publica. Públicos aparecem em
+  Downloads sem login; os demais exigem vínculo ativo. O GTSI é um documento `gtsi` (PDF, com data da versão); a
+  vigente é a de data mais recente. Tipo e tamanho são lidos do Storage pelo banco, não do navegador.
+- Envios (Fase 7): bucket **privado** `envios/{ump_id}/{envio_id}.{ext}`, sem update nem delete (arquivo enviado não
+  se troca). Enviam presidente e secretário da UMP ativa (`registrar_envio`); leem eles, o tesoureiro da UMP, o admin
+  e a mesa. Admin e mesa respondem (`responder_envio`); devolução exige observação; reenvio aponta `reenvio_de`.
 - Testes pgTAP para cada política: quem pode e quem **não** pode.
 
 ## 5. Estrutura de pastas

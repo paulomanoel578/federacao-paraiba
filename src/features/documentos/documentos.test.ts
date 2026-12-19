@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import { esquemaDocumento, porCategoria, separarGtsi } from './documentos'
 
-const doc = (titulo: string, categoria: string, gtsi = false, data_versao: string | null = null) => ({
+const doc = (titulo: string, categoria: string, gtsi = false, data_versao: string | null = null, criado_em = '2026-01-01T12:00:00Z') => ({
   titulo,
   categoria,
   gtsi,
   data_versao,
+  criado_em,
 })
 
 describe('separarGtsi', () => {
@@ -15,6 +16,13 @@ describe('separarGtsi', () => {
     expect(r.atual?.data_versao).toBe('2025-06-01')
     expect(r.anteriores.map((d) => d.data_versao)).toEqual(['2020-01-10'])
     expect(r.demais.map((d) => d.titulo)).toEqual(['Modelo'])
+  })
+  it('no empate de data, vale o publicado por último', () => {
+    const r = separarGtsi([
+      doc('Antigo', 'GTSI', true, '2025-06-01', '2025-06-02T10:00:00Z'),
+      doc('Corrigido', 'GTSI', true, '2025-06-01', '2025-06-05T10:00:00Z'),
+    ])
+    expect(r.atual?.titulo).toBe('Corrigido')
   })
   it('sem GTSI publicado', () => {
     expect(separarGtsi([doc('Modelo', 'Modelos')]).atual).toBeNull()

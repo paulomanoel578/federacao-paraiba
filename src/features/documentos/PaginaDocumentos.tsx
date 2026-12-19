@@ -264,7 +264,7 @@ function FormDocumento({ comoGtsi, aoConcluir }: { comoGtsi: boolean; aoConcluir
         <legend className="font-semibold">Tipo</legend>
         <div className="mt-1 flex gap-4">
           <label className="flex items-center gap-2">
-            <input type="radio" value="arquivo" {...form.register('tipo')} /> Arquivo
+            <input type="radio" value="arquivo" {...form.register('tipo')} /> Enviar arquivo
           </label>
           <label className="flex items-center gap-2">
             <input type="radio" value="link" disabled={gtsi} {...form.register('tipo')} /> Link (vídeo, pasta)
@@ -285,16 +285,21 @@ function FormDocumento({ comoGtsi, aoConcluir }: { comoGtsi: boolean; aoConcluir
         {erros.categoria && <span className="text-sm text-destaque-escuro">{erros.categoria.message}</span>}
       </label>
       {tipo === 'arquivo' ? (
-        <label className="block sm:col-span-2">
-          <span className="font-semibold">Arquivo</span>
-          <input
-            type="file"
-            className={campo}
-            accept={gtsi ? '.pdf,application/pdf' : '.pdf,.pptx,.docx,.xlsx'}
-            onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
-          />
-          <span className="text-sm text-texto/70">{gtsi ? 'PDF, até 20 MB.' : 'PDF, PowerPoint, Word ou Excel, até 20 MB.'}</span>
-        </label>
+        <div className="sm:col-span-2">
+          <label className="block">
+            <span className="font-semibold">Arquivo</span>
+            <input
+              type="file"
+              className={campo}
+              aria-describedby="ajuda-arquivo-documento"
+              accept={gtsi ? '.pdf,application/pdf' : '.pdf,.pptx,.docx,.xlsx'}
+              onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+            />
+          </label>
+          <p id="ajuda-arquivo-documento" className="text-sm text-texto/70">
+            {gtsi ? 'PDF, até 20 MB.' : 'PDF, PowerPoint, Word ou Excel, até 20 MB.'}
+          </p>
+        </div>
       ) : (
         <label className="block sm:col-span-2">
           <span className="font-semibold">Link</span>

@@ -20,9 +20,15 @@ export function useDocumentos(somentePublicos = false) {
 }
 export type Documento = NonNullable<ReturnType<typeof useDocumentos>['data']>[number]
 
-/** GTSI vigente (data de versão mais recente) e as versões anteriores. */
-export function separarGtsi<T extends { gtsi: boolean; data_versao: string | null }>(docs: readonly T[]) {
-  const versoes = docs.filter((d) => d.gtsi).sort((a, b) => (b.data_versao ?? '').localeCompare(a.data_versao ?? ''))
+/** GTSI vigente (data de versão mais recente; no empate, o publicado por último) e as versões anteriores. */
+export function separarGtsi<T extends { gtsi: boolean; data_versao: string | null; criado_em: string }>(docs: readonly T[]) {
+  const versoes = docs
+    .filter((d) => d.gtsi)
+    .sort(
+      (a, b) =>
+        (b.data_versao ?? '').localeCompare(a.data_versao ?? '') ||
+        new Date(b.criado_em).getTime() - new Date(a.criado_em).getTime(),
+    )
   return { atual: versoes[0] ?? null, anteriores: versoes.slice(1), demais: docs.filter((d) => !d.gtsi) }
 }
 

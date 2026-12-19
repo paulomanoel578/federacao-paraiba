@@ -54,8 +54,14 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
     Cancelar mantém na agenda; apagar só no mesmo dia do cadastro.
 
 ## Fase 7: Documentos, GTSI e envios
-- [ ] Biblioteca, aba do GTSI, envios com status
+- [x] Biblioteca, aba do GTSI, envios com status
 - **Validar:** UMP não vê envio de outra UMP
+  - Validado em 19/12/2026: 314 testes pgTAP (44 da Fase 7), 117 Vitest, 15 e2e e `npm run verificar:isolamento`
+    (outra UMP, sócio e anônimo não leem envios nem assinam os arquivos; anônimo só alcança documentos públicos);
+    telas em 390 px e 1280 px.
+  - Padrões adotados (ajustáveis): admin e mesa marcam recebido ou devolvido; envio não se altera nem se apaga,
+    devolvido se envia de novo, ligado ao anterior. Só o admin publica na biblioteca. O PDF do GTSI é enviado
+    pelo admin no próprio app (pendente com o Paulo).
 
 ## Fase 8: E-mails
 - [ ] `email_outbox`, gatilhos, Edge Function, adaptador do Apps Script, reenvio em falha

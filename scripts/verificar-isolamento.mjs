@@ -146,5 +146,30 @@ conferir('sócio A lê a interna da própria UMP', await socio.from('programacoe
 conferir('admin lê programação interna de UMP', await admin.from('programacoes').select('id').eq('id', progInterna), 'vazio')
 conferir('tesoureiro B lista contas de sócio da UMP A', await tesB.rpc('contas_de_socio', { p_ump: MANDACARU }), 'negado')
 
+// Documentos e envios
+const docInterno = crypto.randomUUID()
+conferir('admin envia arquivo interno', await admin.storage.from('documentos').upload(`${docInterno}.pdf`, new Blob(['%PDF-1.4 ficticio'], { type: 'application/pdf' })), 1)
+conferir('admin publica documento interno', await admin.from('documentos').insert({ id: docInterno, titulo: 'Interno (verificação)', categoria: 'Modelos', tipo: 'arquivo', path: `${docInterno}.pdf`, publico: false }).select(), 1)
+conferir('anônimo lê documento interno', await anon.from('documentos').select('id').eq('id', docInterno), 'vazio')
+conferir('anônimo assina arquivo interno', await anon.storage.from('documentos').createSignedUrl(`${docInterno}.pdf`, 60), 'negado')
+conferir('pendente lê documento interno', await pend.from('documentos').select('id').eq('id', docInterno), 'vazio')
+conferir('sócio A assina arquivo interno', await socio.storage.from('documentos').createSignedUrl(`${docInterno}.pdf`, 60), 1)
+conferir('secretário A publica documento', await secA.from('documentos').insert({ titulo: 'Intruso', categoria: 'X', tipo: 'link', url: 'https://x.test' }), 'negado')
+conferir('secretário A envia arquivo à biblioteca', await secA.storage.from('documentos').upload(`${crypto.randomUUID()}.pdf`, new Blob(['%PDF-1.4'], { type: 'application/pdf' })), 'negado')
+
+const envioA = crypto.randomUUID()
+const caminhoEnvio = `${MANDACARU}/${envioA}.pdf`
+conferir('secretário A envia arquivo', await secA.storage.from('envios').upload(caminhoEnvio, new Blob(['%PDF-1.4 relatorio'], { type: 'application/pdf' })), 1)
+conferir('secretário A registra envio', await secA.rpc('registrar_envio', { p_envio_id: envioA, p_ump: MANDACARU, p_tipo: 'oficio', p_titulo: 'Ofício (verificação)', p_ano: null, p_path: caminhoEnvio }), 1)
+conferir('tesoureiro B lê envio da UMP A', await tesB.from('envios').select('id').eq('id', envioA), 'vazio')
+conferir('tesoureiro B assina arquivo de envio A', await tesB.storage.from('envios').createSignedUrl(caminhoEnvio, 60), 'negado')
+conferir('tesoureiro B envia em nome da UMP A', await tesB.storage.from('envios').upload(`${MANDACARU}/${crypto.randomUUID()}.pdf`, new Blob(['%PDF-1.4'], { type: 'application/pdf' })), 'negado')
+conferir('secretário A substitui o arquivo enviado', await secA.storage.from('envios').upload(caminhoEnvio, new Blob(['%PDF-1.4 outro'], { type: 'application/pdf' }), { upsert: true }), 'negado')
+conferir('sócio A lê envios', await socio.from('envios').select('id').eq('id', envioA), 'vazio')
+conferir('anônimo lê envios', await anon.from('envios').select('id'), 'negado-ou-vazio')
+conferir('secretário A marca o próprio envio como recebido', await secA.rpc('responder_envio', { p_envio_id: envioA, p_status: 'recebido' }), 'negado')
+conferir('admin lê o envio', await admin.from('envios').select('id').eq('id', envioA), 1)
+conferir('admin assina o arquivo do envio', await admin.storage.from('envios').createSignedUrl(caminhoEnvio, 60), 1)
+
 console.log(falhas ? `\n${falhas} falha(s).` : '\nIsolamento conferido.')
 process.exit(falhas ? 1 : 0)

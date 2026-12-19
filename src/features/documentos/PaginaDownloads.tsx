@@ -23,7 +23,7 @@ export function PaginaDownloads() {
             </div>
           </Cartao>
         )}
-        {documentos.data && <ListaPorCategoria documentos={demais} />}
+        {documentos.data && (demais.length > 0 || !atual) && <ListaPorCategoria documentos={demais} />}
       </div>
     </section>
   )

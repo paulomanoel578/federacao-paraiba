@@ -670,6 +670,9 @@ isOneToOne: false
               "email": string,"nome": string,"perfil_id": string,"socio_id": string
             }[]
                            },
+"ddl_politicas_storage":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "definir_admin_inicial":
 { Args: { "p_email": string }; Returns: string
                            },

@@ -20,7 +20,9 @@
     "semear:local": "node scripts/semear-local.mjs",
     "verificar:isolamento": "node scripts/verificar-isolamento.mjs",
     "verificar:concorrencia": "node scripts/verificar-concorrencia.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "backup:gerar": "bash scripts/backup/gerar-backup.sh",
+    "backup:testar": "bash scripts/backup/testar-restauracao.sh"
   },
   "dependencies": {
     "@fontsource/cabin": "^5.3.1",

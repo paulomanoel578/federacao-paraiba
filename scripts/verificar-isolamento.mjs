@@ -180,5 +180,9 @@ conferir('secretário A reserva e-mails', await secA.rpc('reservar_emails', { p_
 conferir('admin reserva e-mails', await admin.rpc('reservar_emails', { p_limite: 5 }), 'negado')
 conferir('secretário A conclui e-mail', await secA.rpc('concluir_email', { p_id: crypto.randomUUID(), p_resultado: 'enviado' }), 'negado')
 
+// Backup
+conferir('anônimo chama ddl_politicas_storage', await anon.rpc('ddl_politicas_storage'), 'negado')
+conferir('admin chama ddl_politicas_storage', await admin.rpc('ddl_politicas_storage'), 'negado')
+
 console.log(falhas ? `\n${falhas} falha(s).` : '\nIsolamento conferido.')
 process.exit(falhas ? 1 : 0)

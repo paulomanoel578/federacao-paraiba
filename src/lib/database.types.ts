@@ -193,6 +193,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"documentos": {
+                  Row: {
+                    "categoria": string,"criado_em": string,"criado_por": string | null,"data_versao": string | null,"descricao": string | null,"gtsi": boolean,"id": string,"mime": string | null,"path": string | null,"publico": boolean,"tamanho_bytes": number | null,"tipo": Database["public"]['Enums']["tipo_documento"],"titulo": string,"url": string | null,"versao": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "categoria": string,"criado_em"?: string,"criado_por"?: string | null,"data_versao"?: string | null,"descricao"?: string | null,"gtsi"?: boolean,"id"?: string,"mime"?: string | null,"path"?: string | null,"publico"?: boolean,"tamanho_bytes"?: number | null,"tipo": Database["public"]['Enums']["tipo_documento"],"titulo": string,"url"?: string | null,"versao"?: string | null
+                  }
+                  Update: {
+                    "categoria"?: string,"criado_em"?: string,"criado_por"?: string | null,"data_versao"?: string | null,"descricao"?: string | null,"gtsi"?: boolean,"id"?: string,"mime"?: string | null,"path"?: string | null,"publico"?: boolean,"tamanho_bytes"?: number | null,"tipo"?: Database["public"]['Enums']["tipo_documento"],"titulo"?: string,"url"?: string | null,"versao"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documentos_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"envios": {
+                  Row: {
+                    "ano": number | null,"criado_em": string,"criado_por": string | null,"id": string,"mime": string,"observacao": string | null,"path": string,"reenvio_de": string | null,"respondido_em": string | null,"respondido_por": string | null,"status": Database["public"]['Enums']["status_envio"],"tamanho_bytes": number,"tipo": Database["public"]['Enums']["tipo_envio"],"titulo": string,"ump_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ano"?: number | null,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"mime": string,"observacao"?: string | null,"path": string,"reenvio_de"?: string | null,"respondido_em"?: string | null,"respondido_por"?: string | null,"status"?: Database["public"]['Enums']["status_envio"],"tamanho_bytes": number,"tipo": Database["public"]['Enums']["tipo_envio"],"titulo": string,"ump_id": string
+                  }
+                  Update: {
+                    "ano"?: number | null,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"mime"?: string,"observacao"?: string | null,"path"?: string,"reenvio_de"?: string | null,"respondido_em"?: string | null,"respondido_por"?: string | null,"status"?: Database["public"]['Enums']["status_envio"],"tamanho_bytes"?: number,"tipo"?: Database["public"]['Enums']["tipo_envio"],"titulo"?: string,"ump_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "envios_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "envios_reenvio_de_fkey"
+      columns: ["reenvio_de"]
+isOneToOne: false
+      referencedRelation: "envios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "envios_respondido_por_fkey"
+      columns: ["respondido_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "envios_ump_id_fkey"
+      columns: ["ump_id"]
+isOneToOne: false
+      referencedRelation: "umps"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"exercicios": {
                   Row: {
                     "ano": number,"criado_em": string,"criado_por": string | null,"fechado_em": string | null,"fechado_por": string | null,"id": string,"reaberto_em": string | null,"reaberto_motivo": string | null,"saldo_inicial_centavos": number,"ultimo_numero": number,"ump_id": string
@@ -749,6 +807,30 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"registrar_envio":
+{ Args: { "p_ano": number,"p_envio_id": string,"p_path": string,"p_reenvio_de"?: string,"p_tipo": Database["public"]['Enums']["tipo_envio"],"p_titulo": string,"p_ump": string }; Returns: {
+              "ano": number | null,
+"criado_em": string,
+"criado_por": string | null,
+"id": string,
+"mime": string,
+"observacao": string | null,
+"path": string,
+"reenvio_de": string | null,
+"respondido_em": string | null,
+"respondido_por": string | null,
+"status": Database["public"]['Enums']["status_envio"],
+"tamanho_bytes": number,
+"tipo": Database["public"]['Enums']["tipo_envio"],
+"titulo": string,
+"ump_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "envios"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "registrar_lancamento":
 { Args: { "p_categoria_id": string,"p_data": string,"p_descricao": string,"p_forma_pagamento": Database["public"]['Enums']["forma_pagamento"],"p_socio_id"?: string,"p_tipo": Database["public"]['Enums']["tipo_lancamento"],"p_ump": string,"p_valor_centavos": number }; Returns: {
               "ano": number,
@@ -799,6 +881,30 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"responder_envio":
+{ Args: { "p_envio_id": string,"p_observacao"?: string,"p_status": Database["public"]['Enums']["status_envio"] }; Returns: {
+              "ano": number | null,
+"criado_em": string,
+"criado_por": string | null,
+"id": string,
+"mime": string,
+"observacao": string | null,
+"path": string,
+"reenvio_de": string | null,
+"respondido_em": string | null,
+"respondido_por": string | null,
+"status": Database["public"]['Enums']["status_envio"],
+"tamanho_bytes": number,
+"tipo": Database["public"]['Enums']["tipo_envio"],
+"titulo": string,
+"ump_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "envios"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "resumo_tesouraria":
 { Args: { "p_ano": number,"p_ump": string }; Returns: {
               "entradas_centavos": number,"fechado": boolean,"lancamentos": number,"saidas_centavos": number,"saldo_centavos": number,"saldo_inicial_centavos": number
@@ -816,7 +922,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "categoria_socio": "ativo"|"cooperador","forma_pagamento": "dinheiro"|"pix"|"transferencia"|"cartao"|"outro","modalidade_contribuicao": "mensal"|"anual","papel": "admin_federacao"|"tesoureiro_federacao"|"mesa_federacao"|"presidente_ump"|"secretario_ump"|"tesoureiro_ump"|"socio","situacao_socio": "arrolado"|"desligado","status_cobranca": "pendente"|"paga"|"isenta","status_perfil": "pendente"|"ativo"|"bloqueado","status_repasse": "pendente"|"registrado"|"confirmado","status_ump": "ativa"|"desativada","tipo_lancamento": "entrada"|"saida","visibilidade_programacao": "publica"|"interna"
+            "categoria_socio": "ativo"|"cooperador","forma_pagamento": "dinheiro"|"pix"|"transferencia"|"cartao"|"outro","modalidade_contribuicao": "mensal"|"anual","papel": "admin_federacao"|"tesoureiro_federacao"|"mesa_federacao"|"presidente_ump"|"secretario_ump"|"tesoureiro_ump"|"socio","situacao_socio": "arrolado"|"desligado","status_cobranca": "pendente"|"paga"|"isenta","status_envio": "enviado"|"recebido"|"devolvido","status_perfil": "pendente"|"ativo"|"bloqueado","status_repasse": "pendente"|"registrado"|"confirmado","status_ump": "ativa"|"desativada","tipo_documento": "arquivo"|"link","tipo_envio": "relatorio_anual"|"estatistica"|"oficio"|"outro","tipo_lancamento": "entrada"|"saida","visibilidade_programacao": "publica"|"interna"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -932,7 +1038,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "categoria_socio": ["ativo", "cooperador"],"forma_pagamento": ["dinheiro", "pix", "transferencia", "cartao", "outro"],"modalidade_contribuicao": ["mensal", "anual"],"papel": ["admin_federacao", "tesoureiro_federacao", "mesa_federacao", "presidente_ump", "secretario_ump", "tesoureiro_ump", "socio"],"situacao_socio": ["arrolado", "desligado"],"status_cobranca": ["pendente", "paga", "isenta"],"status_perfil": ["pendente", "ativo", "bloqueado"],"status_repasse": ["pendente", "registrado", "confirmado"],"status_ump": ["ativa", "desativada"],"tipo_lancamento": ["entrada", "saida"],"visibilidade_programacao": ["publica", "interna"]
+            "categoria_socio": ["ativo", "cooperador"],"forma_pagamento": ["dinheiro", "pix", "transferencia", "cartao", "outro"],"modalidade_contribuicao": ["mensal", "anual"],"papel": ["admin_federacao", "tesoureiro_federacao", "mesa_federacao", "presidente_ump", "secretario_ump", "tesoureiro_ump", "socio"],"situacao_socio": ["arrolado", "desligado"],"status_cobranca": ["pendente", "paga", "isenta"],"status_envio": ["enviado", "recebido", "devolvido"],"status_perfil": ["pendente", "ativo", "bloqueado"],"status_repasse": ["pendente", "registrado", "confirmado"],"status_ump": ["ativa", "desativada"],"tipo_documento": ["arquivo", "link"],"tipo_envio": ["relatorio_anual", "estatistica", "oficio", "outro"],"tipo_lancamento": ["entrada", "saida"],"visibilidade_programacao": ["publica", "interna"]
           }
         }
 } as const

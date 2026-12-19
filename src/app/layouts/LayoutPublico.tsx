@@ -13,7 +13,7 @@ export function LayoutPublico() {
         Pular para o conteúdo
       </a>
       <Cabecalho />
-      <main id="conteudo" className="flex-1">
+      <main id="conteudo" tabIndex={-1} className="flex-1 focus:outline-none">
         <Outlet />
       </main>
       <Rodape />

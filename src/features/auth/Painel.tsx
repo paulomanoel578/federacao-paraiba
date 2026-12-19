@@ -7,8 +7,10 @@ import { ConfigFaixaEtaria, TotaisSocios } from '../socios/PainelFederacao'
 import { TotaisTesouraria } from '../tesouraria/TotaisTesouraria'
 import { ehPapelFederacao, ROTULO_PAPEL } from './papeis'
 import { usePerfil } from './usePerfil'
+import { useTitulo } from '../../lib/titulo'
 
 export function Painel() {
+  useTitulo('Painel')
   const { data: perfil } = usePerfil()
   if (!perfil) return null
   const editaDiretoria =
@@ -25,6 +27,7 @@ export function Painel() {
           { para: '/app/admin/usuarios', rotulo: 'Usuários e papéis' },
           { para: '/app/admin/umps', rotulo: 'UMPs' },
           { para: '/app/admin/emails', rotulo: 'E-mails automáticos' },
+          { para: '/app/admin/site', rotulo: 'Site público' },
         ]
       : []),
     ...(perfil.vinculos.length > 0
@@ -58,7 +61,7 @@ export function Painel() {
             <li key={v.id} className="py-2">
               <span className="font-semibold">{ROTULO_PAPEL[v.papel]}</span>
               <span className="text-texto/80"> · {v.umps?.nome ?? 'Federação'}</span>
-              <span className="block text-sm text-texto/70">
+              <span className="block text-sm text-texto/80">
                 desde {formatarDataISO(v.inicio)}
                 {v.fim ? ` até ${formatarDataISO(v.fim)}` : ''}
               </span>

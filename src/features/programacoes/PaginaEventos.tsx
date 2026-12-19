@@ -1,10 +1,12 @@
 import { TituloSecao } from '../../components/TituloSecao'
+import { useTitulo } from '../../lib/titulo'
 import { hojeISO } from '../../lib/datas'
 import { CartaoProgramacao } from './PaginaProgramacoes'
 import { useProgramacoes } from './programacoes'
 
 /** Página pública: próximas programações públicas da federação e das UMPs (seis meses). */
 export function PaginaEventos() {
+  useTitulo('Eventos')
   const hoje = hojeISO()
   const [a, m] = [Number(hoje.slice(0, 4)), Number(hoje.slice(5, 7))]
   const total = a * 12 + (m - 1) + 6

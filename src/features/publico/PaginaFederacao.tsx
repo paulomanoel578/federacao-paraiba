@@ -1,24 +1,27 @@
 import { TituloSecao } from '../../components/TituloSecao'
+import { useTitulo } from '../../lib/titulo'
 import { CartaoMembro } from '../diretoria/CartaoMembro'
 import { FEDERACAO, useDiretoriaPublica } from '../diretoria/diretoria'
+import { paragrafos, useConfigSite } from './site'
 
-// Textos institucionais definitivos entram na Fase 9.
 export function PaginaFederacao() {
+  useTitulo('A Federação')
   const diretoria = useDiretoriaPublica(FEDERACAO)
+  const site = useConfigSite()
 
   return (
     <>
       <section className="bg-fundo pt-28 pb-16 sm:pt-36">
-        <div className="mx-auto max-w-3xl px-4 text-center">
+        <div className="mx-auto max-w-3xl space-y-4 px-4 text-center">
           <TituloSecao como="h1">A Federação</TituloSecao>
-          <p className="mt-6">
-            A Federação Paraíba de Mocidades reúne as Uniões de Mocidade Presbiteriana de João Pessoa, Santa Rita,
-            Mamanguape, Cruz do Espírito Santo e Cabedelo.
-          </p>
+          <div className="min-h-32 space-y-4">
+            {site.isPending && <p aria-live="polite">Carregando…</p>}
+            {site.data && paragrafos(site.data.sobre).map((p, i) => <p key={i}>{p}</p>)}
+          </div>
         </div>
       </section>
 
-      <section className="bg-branco py-16">
+      <section className="min-h-[28rem] bg-branco py-16">
         <div className="mx-auto max-w-6xl px-4">
           <TituloSecao>Diretoria</TituloSecao>
           {diretoria.isPending && <p className="mt-8 text-center" aria-live="polite">Carregando…</p>}

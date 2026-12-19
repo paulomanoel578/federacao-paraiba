@@ -124,6 +124,11 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
   segredo no **Vault**; lembretes do per capita às 8h (Fortaleza). Provedor atrás de `EnviarEmail`
   (`supabase/functions/_shared/emails.ts`): Apps Script hoje, Resend depois. Erro: até 5 tentativas com espera
   crescente; cota diária: volta à fila às 8h do dia seguinte. Logs só com contagens.
+- Site público (Fase 9): `config_site` (linha única) com texto "Sobre", e-mail e Instagram; todos leem, só o admin
+  altera (auditado).
+- PWA (Fase 9): `vite-plugin-pwa` guarda só a casca do app (código, estilos, fontes e marca). **Nenhuma resposta do
+  Supabase é guardada no aparelho** (sem `runtimeCaching`): dados pessoais não ficam no celular. Atualização com aviso
+  ("Nova versão disponível"); telas internas carregadas sob demanda.
 - Testes pgTAP para cada política: quem pode e quem **não** pode.
 
 ## 5. Estrutura de pastas

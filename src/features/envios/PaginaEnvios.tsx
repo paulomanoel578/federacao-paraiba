@@ -314,7 +314,7 @@ function FormEnvio({
             onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
           />
         </label>
-        <p id="ajuda-arquivo-envio" className="text-sm text-texto/70">
+        <p id="ajuda-arquivo-envio" className="text-sm text-texto/80">
           PDF, JPG, PNG, Word ou Excel, até 10 MB. Depois de enviado, não se altera.
         </p>
       </div>

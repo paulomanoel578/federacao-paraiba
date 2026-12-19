@@ -240,7 +240,7 @@ export function CartaoProgramacao({
     <div className={`overflow-hidden rounded-cartao bg-branco shadow-cartao ${p.cancelada ? 'opacity-75' : ''}`}>
       <div className="sm:flex">
         {p.imagem_path && imagem.data && (
-          <img src={imagem.data} alt="" className="h-44 w-full object-cover sm:h-auto sm:w-56" />
+          <img src={imagem.data} alt="" width={448} height={176} loading="lazy" className="h-44 w-full object-cover sm:h-auto sm:w-56" />
         )}
         <div className="min-w-0 flex-1 p-5">
           <div className="flex flex-wrap gap-2 text-xs font-semibold">

@@ -63,7 +63,7 @@ export function CampoImagem({ rotulo, atual, max, desabilitado, dica, redonda, a
         />
       </div>
       {processando && <p className="mt-1 text-sm">Comprimindo…</p>}
-      {dica && <p className="mt-1 text-xs text-texto/70">{dica}</p>}
+      {dica && <p className="mt-1 text-xs text-texto/80">{dica}</p>}
       {erro && <p className="mt-1 text-sm text-destaque-escuro">{erro}</p>}
     </div>
   )

@@ -74,8 +74,15 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
     secrets da função e os dois segredos no Vault.
 
 ## Fase 9: Páginas públicas e PWA
-- [ ] Início, sobre, diretoria, mapa, agenda; instalação no celular; acessibilidade
+- [x] Início, sobre, diretoria, mapa, agenda; instalação no celular; acessibilidade
 - **Validar:** Lighthouse e teste em um celular real
+  - Validado em 19/12/2026 (build de produção, Lighthouse 12 em modo celular): Acessibilidade 100, Boas práticas 100 e
+    SEO 100 em início, UMPs, A Federação e Eventos; Desempenho 84–88. `/entrar` fica com SEO 66 de propósito
+    (`robots.txt` não deixa indexar a tela de login). axe (WCAG 2.1 AA) sem violações em 10 páginas públicas e
+    10 telas internas; 352 pgTAP, 137 Vitest, 29 e2e.
+  - Decidido em 19/12/2026: Secretarias = membros da diretoria da federação com cargo "Secretário(a) de/da/do …"
+    (os 1º/2º secretários e o executivo ficam na diretoria); texto "Sobre", e-mail e Instagram editáveis pelo admin.
+  - Pendente (Fase 10): teste em um celular real, com o app publicado.
 
 ## Fase 10: Publicação
 - [ ] Projeto Supabase de produção e Vercel (conta pessoal do Paulo; rewrite de SPA em `vercel.json`), OAuth do Google em produção

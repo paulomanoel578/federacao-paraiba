@@ -5,8 +5,10 @@ import { Cartao } from '../../components/Cartao'
 import { Logo } from '../../components/Logo'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from './sessao'
+import { useTitulo } from '../../lib/titulo'
 
 export function PaginaEntrar() {
+  useTitulo('Entrar')
   const { sessao, carregando } = useAuth()
   const [erro, setErro] = useState<string | null>(null)
 
@@ -70,7 +72,7 @@ function EntrarPorEmailLocal() {
 
   return (
     <form onSubmit={enviar} className="mt-8 border-t border-texto/15 pt-6 text-left" aria-label="Entrar por e-mail (desenvolvimento)">
-      <p className="text-xs font-semibold tracking-wide text-texto/70 uppercase">Desenvolvimento local</p>
+      <p className="text-xs font-semibold tracking-wide text-texto/80 uppercase">Desenvolvimento local</p>
       <label className="mt-3 block text-sm font-semibold" htmlFor="email-local">
         E-mail
       </label>

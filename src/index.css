@@ -48,6 +48,10 @@
   a {
     @apply text-primaria;
   }
+  /* Link no meio de um texto precisa de algo além da cor (WCAG 1.4.1). */
+  p a {
+    @apply underline underline-offset-2;
+  }
   :focus-visible {
     outline: 3px solid var(--cor-primaria);
     outline-offset: 2px;

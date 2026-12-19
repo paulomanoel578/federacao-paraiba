@@ -18,7 +18,7 @@ export function TelaAviso({ tipo, email }: { tipo: keyof typeof textos; email?: 
     <Cartao className="mx-auto max-w-md text-center">
       <h1 className="text-2xl">{t.titulo}</h1>
       <p className="mt-3">{t.corpo}</p>
-      {email && <p className="mt-3 text-sm text-texto/70">Conta: {email}</p>}
+      {email && <p className="mt-3 text-sm text-texto/80">Conta: {email}</p>}
       <div className="mt-6 flex justify-center gap-3">
         {tipo === 'espera' && (
           <button

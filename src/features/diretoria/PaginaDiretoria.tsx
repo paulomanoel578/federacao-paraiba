@@ -109,7 +109,7 @@ export function PaginaDiretoria() {
                       {m.cargo} · gestão desde {formatarDataISO(m.gestao_inicio)}
                       {m.gestao_fim ? ` até ${formatarDataISO(m.gestao_fim)}` : ''}
                     </p>
-                    <p className="text-xs text-texto/70">{m.publicar ? 'Publicado no site (com consentimento)' : 'Não publicado'}</p>
+                    <p className="text-xs text-texto/80">{m.publicar ? 'Publicado no site (com consentimento)' : 'Não publicado'}</p>
                   </div>
                 </div>
                 <button
@@ -231,7 +231,7 @@ function FormMembro({ escopo, membro, aoFechar }: { escopo: Escopo; membro?: Mem
         <input type="checkbox" {...register('publicar')} className="mt-1 h-5 w-5" />
         <span>
           <strong>A pessoa consentiu</strong> em ter nome, cargo, Instagram e foto publicados no site da federação.
-          <span className="block text-xs text-texto/70">Desmarcar retira do site e apaga a foto.</span>
+          <span className="block text-xs text-texto/80">Desmarcar retira do site e apaga a foto.</span>
         </span>
       </label>
       <div className="sm:col-span-2">

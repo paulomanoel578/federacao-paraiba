@@ -1,9 +1,13 @@
+import { Link } from 'react-router'
+
 import { TituloSecao } from '../../components/TituloSecao'
 import { urlPublica } from '../../lib/armazenamento'
+import { useTitulo } from '../../lib/titulo'
 import { MapaParaiba } from '../mapa/MapaParaiba'
 import { useUmps } from '../umps/umps'
 
 export function PaginaUmps() {
+  useTitulo('UMPs')
   const umps = useUmps()
   const desativadas = umps.data?.filter((u) => u.status === 'desativada') ?? []
 
@@ -15,7 +19,9 @@ export function PaginaUmps() {
           Toque em uma cidade no mapa para ver as UMPs da federação.
         </p>
 
-        {umps.isPending && <p className="mt-8 text-center" aria-live="polite">Carregando…</p>}
+        {umps.isPending && (
+          <p className="mt-8 flex min-h-[32rem] items-start justify-center" aria-live="polite">Carregando…</p>
+        )}
         {umps.isError && <p role="alert" className="mt-8 text-center">Não foi possível carregar as UMPs.</p>}
         {umps.data && (
           <div className="mt-8">
@@ -25,7 +31,7 @@ export function PaginaUmps() {
                 <span className="flex items-center gap-2">
                   {u.logo_path && <img src={urlPublica(u.logo_path)!} alt="" className="h-8 w-8 rounded object-contain" />}
                   <span>
-                    <span className="font-semibold">{u.nome}</span>
+                    <Link to={`/umps/${u.id}`} className="font-semibold">{u.nome}</Link>
                     {u.igreja && <span className="block text-sm text-texto/80">{u.igreja}</span>}
                     {u.redes_sociais.instagram && (
                       <a href={`https://instagram.com/${u.redes_sociais.instagram}`} target="_blank" rel="noopener noreferrer" className="text-sm">

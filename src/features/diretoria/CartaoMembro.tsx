@@ -14,7 +14,7 @@ export function CartaoMembro({ nome, cargo, instagram, foto_path }: Props) {
   return (
     <article className="flex flex-col items-center rounded-cartao bg-branco p-6 text-center shadow-cartao">
       {foto ? (
-        <img src={foto} alt={`Foto de ${nome}`} className="h-28 w-28 rounded-full object-cover" loading="lazy" />
+        <img src={foto} alt={`Foto de ${nome}`} width={112} height={112} className="h-28 w-28 rounded-full object-cover" loading="lazy" />
       ) : (
         <div aria-hidden="true" className="flex h-28 w-28 items-center justify-center rounded-full bg-marinho font-titulo text-3xl font-bold text-branco">
           {iniciais}

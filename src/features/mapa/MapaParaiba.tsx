@@ -98,7 +98,7 @@ export function MapaParaiba<T extends UmpNoMapa>({ umps, renderUmp = (u) => u.no
       )}
 
       <section className="mx-auto mt-6 max-w-2xl" aria-label="UMPs por cidade">
-        <h3 className="sr-only">UMPs por cidade (versão em lista)</h3>
+        <h2 className="sr-only">UMPs por cidade (versão em lista)</h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {grupos.map(({ municipio, umps: lista }) => (
             <li key={municipio.codigo}>

@@ -78,13 +78,13 @@ export function PainelUsuarios() {
 
       <Cartao>
         <h2 className="text-lg">Aguardando liberação ({pendentes.length})</h2>
-        {pendentes.length === 0 && <p className="mt-2 text-texto/70">Ninguém aguardando.</p>}
+        {pendentes.length === 0 && <p className="mt-2 text-texto/80">Ninguém aguardando.</p>}
         <ul className="mt-3 space-y-4">
           {pendentes.map((p) => (
             <li key={p.id} className="rounded-cartao border border-texto/10 p-4">
               <p className="font-semibold">{p.nome || '(sem nome)'}</p>
               <p className="text-sm text-texto/80">{p.email}</p>
-              <p className="text-xs text-texto/60">Entrou em {formatarData(p.criado_em)}</p>
+              <p className="text-xs text-texto/80">Entrou em {formatarData(p.criado_em)}</p>
               <FormAlocacao perfilId={p.id} umps={umps} aoConcluir={atualizar} />
               <button
                 type="button"

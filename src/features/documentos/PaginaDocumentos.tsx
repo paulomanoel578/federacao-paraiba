@@ -296,7 +296,7 @@ function FormDocumento({ comoGtsi, aoConcluir }: { comoGtsi: boolean; aoConcluir
               onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
             />
           </label>
-          <p id="ajuda-arquivo-documento" className="text-sm text-texto/70">
+          <p id="ajuda-arquivo-documento" className="text-sm text-texto/80">
             {gtsi ? 'PDF, até 20 MB.' : 'PDF, PowerPoint, Word ou Excel, até 20 MB.'}
           </p>
         </div>

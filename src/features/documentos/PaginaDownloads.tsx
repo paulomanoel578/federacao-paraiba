@@ -1,10 +1,12 @@
 import { Cartao } from '../../components/Cartao'
 import { TituloSecao } from '../../components/TituloSecao'
+import { useTitulo } from '../../lib/titulo'
 import { separarGtsi, useDocumentos } from './documentos'
 import { ItemDocumento, ListaPorCategoria } from './PaginaDocumentos'
 
 /** Página pública: documentos marcados como públicos pelo admin (o banco só entrega esses sem login). */
 export function PaginaDownloads() {
+  useTitulo('Downloads')
   const documentos = useDocumentos(true)
   const { atual, demais } = separarGtsi(documentos.data ?? [])
 

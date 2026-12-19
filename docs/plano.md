@@ -86,8 +86,17 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
 
 ## Fase 10: Publicação
 - [ ] Projeto Supabase de produção e Vercel (conta pessoal do Paulo; rewrite de SPA em `vercel.json`), OAuth do Google em produção
-- [ ] Keep-alive (GitHub Actions), backup semanal criptografado e **um teste de restauração**
-- [ ] Guia de uma página por perfil; roteiro de troca anual de diretoria
+- [x] Keep-alive (GitHub Actions), backup semanal criptografado e **um teste de restauração**
+  - 19/12/2026: workflow `Manutenção` (keep-alive diário; backup aos domingos, AES-256, últimas 8 semanas num
+    repositório privado `federacao-paraiba-backups`). Fica inativo até os secrets serem configurados.
+  - Restauração testada em 19/12/2026 no Supabase local, num banco vazio (sem migrations): 42 tabelas e 124 linhas
+    iguais; permissões, políticas, RLS e agendamentos idênticos aos das migrations (1.570 itens); arquivos do
+    Storage de volta; `verificar:isolamento` ok. Achados corrigidos no caminho: o dump não traz as políticas do
+    Storage (nova função `ddl_politicas_storage`, só service_role) nem o pg_cron (`pos-restauracao.sql`), e sem
+    `pre-restauracao.sql` as permissões padrão do Supabase abririam funções e tabelas. Ver `scripts/backup/LEIA-ME.md`.
+  - `vercel.json`: rewrite de SPA e cabeçalhos de segurança; CSP conferida no build de produção (sem bloqueios,
+    imagens assinadas ok).
+- [x] Guia de uma página por perfil; roteiro de troca anual de diretoria (`docs/guias/`)
 - [ ] Piloto com uma UMP por um mês antes de liberar para todas
 
 ## Pendências com o responsável (Paulo)

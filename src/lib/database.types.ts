@@ -45,6 +45,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"cobrancas": {
+                  Row: {
+                    "competencia": string,"criado_em": string,"criado_por": string | null,"id": string,"isencao_motivo": string | null,"lancamento_id": string | null,"modalidade": Database["public"]['Enums']["modalidade_contribuicao"],"socio_id": string,"status": Database["public"]['Enums']["status_cobranca"],"ump_id": string,"valor_centavos": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "competencia": string,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"isencao_motivo"?: string | null,"lancamento_id"?: string | null,"modalidade": Database["public"]['Enums']["modalidade_contribuicao"],"socio_id": string,"status"?: Database["public"]['Enums']["status_cobranca"],"ump_id": string,"valor_centavos": number
+                  }
+                  Update: {
+                    "competencia"?: string,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"isencao_motivo"?: string | null,"lancamento_id"?: string | null,"modalidade"?: Database["public"]['Enums']["modalidade_contribuicao"],"socio_id"?: string,"status"?: Database["public"]['Enums']["status_cobranca"],"ump_id"?: string,"valor_centavos"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cobrancas_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cobrancas_lancamento_id_fkey"
+      columns: ["lancamento_id"]
+isOneToOne: true
+      referencedRelation: "lancamentos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cobrancas_socio_id_fkey"
+      columns: ["socio_id"]
+isOneToOne: false
+      referencedRelation: "socios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cobrancas_ump_id_fkey"
+      columns: ["ump_id"]
+isOneToOne: false
+      referencedRelation: "umps"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"comprovantes": {
                   Row: {
                     "criado_em": string,"criado_por": string | null,"id": string,"lancamento_id": string,"mime": string,"ordem": number,"path": string,"tamanho_bytes": number,"ump_id": string
@@ -71,6 +109,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "comprovantes_ump_id_fkey"
+      columns: ["ump_id"]
+isOneToOne: false
+      referencedRelation: "umps"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"config_contribuicao": {
+                  Row: {
+                    "criado_em": string,"criado_por": string | null,"id": string,"inclui_cooperadores": boolean,"modalidade": Database["public"]['Enums']["modalidade_contribuicao"],"ump_id": string,"valor_centavos": number,"vigente_desde": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"criado_por"?: string | null,"id"?: string,"inclui_cooperadores"?: boolean,"modalidade": Database["public"]['Enums']["modalidade_contribuicao"],"ump_id": string,"valor_centavos": number,"vigente_desde": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"criado_por"?: string | null,"id"?: string,"inclui_cooperadores"?: boolean,"modalidade"?: Database["public"]['Enums']["modalidade_contribuicao"],"ump_id"?: string,"valor_centavos"?: number,"vigente_desde"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "config_contribuicao_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "config_contribuicao_ump_id_fkey"
       columns: ["ump_id"]
 isOneToOne: false
       referencedRelation: "umps"
@@ -180,6 +244,12 @@ isOneToOne: false
       referencedRelation: "categorias"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "lancamentos_cobranca_fk"
+      columns: ["cobranca_id"]
+isOneToOne: false
+      referencedRelation: "cobrancas"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "lancamentos_criado_por_fkey"
       columns: ["criado_por"]
 isOneToOne: false
@@ -205,6 +275,32 @@ isOneToOne: false
       referencedColumns: ["ump_id","ano"]
     }
                   ]
+                },"per_capita": {
+                  Row: {
+                    "ano": number,"congelado_em": string | null,"congelado_por": string | null,"conta_cooperadores": boolean,"criado_em": string,"criado_por": string | null,"data_corte": string,"id": string,"prazo": string,"valor_centavos": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ano": number,"congelado_em"?: string | null,"congelado_por"?: string | null,"conta_cooperadores"?: boolean,"criado_em"?: string,"criado_por"?: string | null,"data_corte": string,"id"?: string,"prazo": string,"valor_centavos": number
+                  }
+                  Update: {
+                    "ano"?: number,"congelado_em"?: string | null,"congelado_por"?: string | null,"conta_cooperadores"?: boolean,"criado_em"?: string,"criado_por"?: string | null,"data_corte"?: string,"id"?: string,"prazo"?: string,"valor_centavos"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "per_capita_congelado_por_fkey"
+      columns: ["congelado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "per_capita_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"perfis": {
                   Row: {
                     "criado_em": string,"criado_por": string | null,"email": string,"id": string,"nome": string,"status": Database["public"]['Enums']["status_perfil"],"termo_aceito_em": string | null,"termo_versao": string | null
@@ -218,6 +314,50 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"repasses": {
+                  Row: {
+                    "ano": number,"confirmado_em": string | null,"confirmado_por": string | null,"criado_em": string,"criado_por": string | null,"id": string,"lancamento_id": string | null,"qtd_ativos": number,"registrado_em": string | null,"status": Database["public"]['Enums']["status_repasse"],"ump_id": string,"valor_devido_centavos": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ano": number,"confirmado_em"?: string | null,"confirmado_por"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"lancamento_id"?: string | null,"qtd_ativos": number,"registrado_em"?: string | null,"status"?: Database["public"]['Enums']["status_repasse"],"ump_id": string,"valor_devido_centavos": number
+                  }
+                  Update: {
+                    "ano"?: number,"confirmado_em"?: string | null,"confirmado_por"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"id"?: string,"lancamento_id"?: string | null,"qtd_ativos"?: number,"registrado_em"?: string | null,"status"?: Database["public"]['Enums']["status_repasse"],"ump_id"?: string,"valor_devido_centavos"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "repasses_ano_fkey"
+      columns: ["ano"]
+isOneToOne: false
+      referencedRelation: "per_capita"
+      referencedColumns: ["ano"]
+    },{
+      foreignKeyName: "repasses_confirmado_por_fkey"
+      columns: ["confirmado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "repasses_criado_por_fkey"
+      columns: ["criado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "repasses_lancamento_id_fkey"
+      columns: ["lancamento_id"]
+isOneToOne: true
+      referencedRelation: "lancamentos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "repasses_ump_id_fkey"
+      columns: ["ump_id"]
+isOneToOne: false
+      referencedRelation: "umps"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"socios": {
                   Row: {
@@ -335,9 +475,114 @@ isOneToOne: false
 "alocar_usuario":
 { Args: { "p_fim"?: string,"p_inicio"?: string,"p_papel": Database["public"]['Enums']["papel"],"p_perfil": string,"p_ump"?: string }; Returns: string
                            },
+"baixar_cobranca":
+{ Args: { "p_cobranca_id": string,"p_data": string,"p_forma_pagamento": Database["public"]['Enums']["forma_pagamento"] }; Returns: {
+              "ano": number,
+"categoria_id": string,
+"cobranca_id": string | null,
+"codigo": string,
+"criado_em": string,
+"criado_por": string | null,
+"data": string,
+"descricao": string,
+"estorno_de": string | null,
+"forma_pagamento": Database["public"]['Enums']["forma_pagamento"],
+"id": string,
+"numero": number,
+"socio_id": string | null,
+"tipo": Database["public"]['Enums']["tipo_lancamento"],
+"ump_id": string,
+"valor_centavos": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "lancamentos"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"cancelar_isencao":
+{ Args: { "p_cobranca_id": string }; Returns: {
+              "competencia": string,
+"criado_em": string,
+"criado_por": string | null,
+"id": string,
+"isencao_motivo": string | null,
+"lancamento_id": string | null,
+"modalidade": Database["public"]['Enums']["modalidade_contribuicao"],
+"socio_id": string,
+"status": Database["public"]['Enums']["status_cobranca"],
+"ump_id": string,
+"valor_centavos": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "cobrancas"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"confirmar_repasse":
+{ Args: { "p_repasse_id": string }; Returns: {
+              "ano": number,
+"confirmado_em": string | null,
+"confirmado_por": string | null,
+"criado_em": string,
+"criado_por": string | null,
+"id": string,
+"lancamento_id": string | null,
+"qtd_ativos": number,
+"registrado_em": string | null,
+"status": Database["public"]['Enums']["status_repasse"],
+"ump_id": string,
+"valor_devido_centavos": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "repasses"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"congelar_per_capita":
+{ Args: { "p_ano": number }; Returns: number
+                           },
 "definir_admin_inicial":
 { Args: { "p_email": string }; Returns: string
                            },
+"definir_contribuicao":
+{ Args: { "p_inclui_cooperadores"?: boolean,"p_modalidade": Database["public"]['Enums']["modalidade_contribuicao"],"p_ump": string,"p_valor_centavos": number,"p_vigente_desde"?: string }; Returns: {
+              "criado_em": string,
+"criado_por": string | null,
+"id": string,
+"inclui_cooperadores": boolean,
+"modalidade": Database["public"]['Enums']["modalidade_contribuicao"],
+"ump_id": string,
+"valor_centavos": number,
+"vigente_desde": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "config_contribuicao"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"definir_per_capita":
+{ Args: { "p_ano": number,"p_conta_cooperadores"?: boolean,"p_data_corte": string,"p_prazo": string,"p_valor_centavos": number }; Returns: {
+              "ano": number,
+"congelado_em": string | null,
+"congelado_por": string | null,
+"conta_cooperadores": boolean,
+"criado_em": string,
+"criado_por": string | null,
+"data_corte": string,
+"id": string,
+"prazo": string,
+"valor_centavos": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "per_capita"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "definir_saldo_inicial":
 { Args: { "p_ano": number,"p_saldo_inicial_centavos": number,"p_ump": string }; Returns: {
               "ano": number,
@@ -403,6 +648,29 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "exercicios"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"gerar_cobrancas":
+{ Args: { "p_competencia": string,"p_ump": string }; Returns: number
+                           },
+"isentar_cobranca":
+{ Args: { "p_cobranca_id": string,"p_motivo": string }; Returns: {
+              "competencia": string,
+"criado_em": string,
+"criado_por": string | null,
+"id": string,
+"isencao_motivo": string | null,
+"lancamento_id": string | null,
+"modalidade": Database["public"]['Enums']["modalidade_contribuicao"],
+"socio_id": string,
+"status": Database["public"]['Enums']["status_cobranca"],
+"ump_id": string,
+"valor_centavos": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "cobrancas"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -472,6 +740,31 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"registrar_repasse":
+{ Args: { "p_data": string,"p_forma_pagamento": Database["public"]['Enums']["forma_pagamento"],"p_repasse_id": string }; Returns: {
+              "ano": number,
+"categoria_id": string,
+"cobranca_id": string | null,
+"codigo": string,
+"criado_em": string,
+"criado_por": string | null,
+"data": string,
+"descricao": string,
+"estorno_de": string | null,
+"forma_pagamento": Database["public"]['Enums']["forma_pagamento"],
+"id": string,
+"numero": number,
+"socio_id": string | null,
+"tipo": Database["public"]['Enums']["tipo_lancamento"],
+"ump_id": string,
+"valor_centavos": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "lancamentos"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "resumo_tesouraria":
 { Args: { "p_ano": number,"p_ump": string }; Returns: {
               "entradas_centavos": number,"fechado": boolean,"lancamentos": number,"saidas_centavos": number,"saldo_centavos": number,"saldo_inicial_centavos": number
@@ -489,7 +782,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "categoria_socio": "ativo"|"cooperador","forma_pagamento": "dinheiro"|"pix"|"transferencia"|"cartao"|"outro","papel": "admin_federacao"|"tesoureiro_federacao"|"mesa_federacao"|"presidente_ump"|"secretario_ump"|"tesoureiro_ump"|"socio","situacao_socio": "arrolado"|"desligado","status_perfil": "pendente"|"ativo"|"bloqueado","status_ump": "ativa"|"desativada","tipo_lancamento": "entrada"|"saida"
+            "categoria_socio": "ativo"|"cooperador","forma_pagamento": "dinheiro"|"pix"|"transferencia"|"cartao"|"outro","modalidade_contribuicao": "mensal"|"anual","papel": "admin_federacao"|"tesoureiro_federacao"|"mesa_federacao"|"presidente_ump"|"secretario_ump"|"tesoureiro_ump"|"socio","situacao_socio": "arrolado"|"desligado","status_cobranca": "pendente"|"paga"|"isenta","status_perfil": "pendente"|"ativo"|"bloqueado","status_repasse": "pendente"|"registrado"|"confirmado","status_ump": "ativa"|"desativada","tipo_lancamento": "entrada"|"saida"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -605,7 +898,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "categoria_socio": ["ativo", "cooperador"],"forma_pagamento": ["dinheiro", "pix", "transferencia", "cartao", "outro"],"papel": ["admin_federacao", "tesoureiro_federacao", "mesa_federacao", "presidente_ump", "secretario_ump", "tesoureiro_ump", "socio"],"situacao_socio": ["arrolado", "desligado"],"status_perfil": ["pendente", "ativo", "bloqueado"],"status_ump": ["ativa", "desativada"],"tipo_lancamento": ["entrada", "saida"]
+            "categoria_socio": ["ativo", "cooperador"],"forma_pagamento": ["dinheiro", "pix", "transferencia", "cartao", "outro"],"modalidade_contribuicao": ["mensal", "anual"],"papel": ["admin_federacao", "tesoureiro_federacao", "mesa_federacao", "presidente_ump", "secretario_ump", "tesoureiro_ump", "socio"],"situacao_socio": ["arrolado", "desligado"],"status_cobranca": ["pendente", "paga", "isenta"],"status_perfil": ["pendente", "ativo", "bloqueado"],"status_repasse": ["pendente", "registrado", "confirmado"],"status_ump": ["ativa", "desativada"],"tipo_lancamento": ["entrada", "saida"]
           }
         }
 } as const

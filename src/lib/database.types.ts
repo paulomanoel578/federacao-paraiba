@@ -141,6 +141,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"config_site": {
+                  Row: {
+                    "atualizado_em": string,"atualizado_por": string | null,"email_contato": string | null,"id": string,"instagram": string | null,"sobre": string,"unica": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"atualizado_por"?: string | null,"email_contato"?: string | null,"id"?: string,"instagram"?: string | null,"sobre": string,"unica"?: boolean
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"atualizado_por"?: string | null,"email_contato"?: string | null,"id"?: string,"instagram"?: string | null,"sobre"?: string,"unica"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "config_site_atualizado_por_fkey"
+      columns: ["atualizado_por"]
+isOneToOne: false
+      referencedRelation: "perfis"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"configuracoes": {
                   Row: {
                     "criado_em": string,"criado_por": string | null,"faixa_idade_max": number,"faixa_idade_min": number,"id": string

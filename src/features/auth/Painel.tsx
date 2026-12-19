@@ -26,6 +26,7 @@ export function Painel() {
           { para: '/app/admin/umps', rotulo: 'UMPs' },
         ]
       : []),
+    ...(perfil.vinculos.length > 0 ? [{ para: '/app/programacoes', rotulo: 'Programações' }] : []),
     ...(editaDiretoria ? [{ para: '/app/diretoria', rotulo: 'Diretoria' }] : []),
     ...(veSocios ? [{ para: '/app/socios', rotulo: 'Sócios' }] : []),
     ...(veTesouraria

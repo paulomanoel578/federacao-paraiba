@@ -8,6 +8,7 @@ import { calcularIdade, formatarDataISO, hojeISO } from '../../lib/datas'
 import { supabase } from '../../lib/supabase'
 import { usePerfil } from '../auth/usePerfil'
 import { useUmps } from '../umps/umps'
+import { ContasSocios } from './ContasSocios'
 import { baixarTexto, csvDeSocios } from './csv'
 import { ImportarSocios } from './ImportarSocios'
 import {
@@ -128,6 +129,8 @@ export function PaginaSocios() {
           </ul>
         )}
       </Cartao>
+
+      {escopo.podeEditar && socios.data && <ContasSocios umpId={escopo.id} socios={socios.data} />}
 
       <div className="flex flex-wrap gap-2">
         {escopo.podeEditar && (

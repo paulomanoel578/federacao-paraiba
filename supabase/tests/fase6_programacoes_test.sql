@@ -150,15 +150,18 @@ reset role;
 
 set local role anon;
 set local request.jwt.claims to '{"role":"anon"}';
-select is((select count(*)::int from storage.objects where bucket_id = 'programacoes'), 1, 'anônimo só alcança a imagem da pública');
+select is((select count(*)::int from storage.objects where bucket_id = 'programacoes'
+  and name ~ '^(aaaaaaaa|bbbbbbbb)-0000-4000-8000-'), 1, 'anônimo só alcança a imagem da pública');
 reset role;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"a5000000-0000-4000-8000-000000000000","role":"authenticated"}';
-select is((select count(*)::int from storage.objects where bucket_id = 'programacoes'), 1, 'secretário B não alcança a imagem da interna A');
+select is((select count(*)::int from storage.objects where bucket_id = 'programacoes'
+  and name ~ '^(aaaaaaaa|bbbbbbbb)-0000-4000-8000-'), 1, 'secretário B não alcança a imagem da interna A');
 reset role;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"a4000000-0000-4000-8000-000000000000","role":"authenticated"}';
-select is((select count(*)::int from storage.objects where bucket_id = 'programacoes'), 2, 'sócio A alcança as duas imagens da UMP A');
+select is((select count(*)::int from storage.objects where bucket_id = 'programacoes'
+  and name ~ '^(aaaaaaaa|bbbbbbbb)-0000-4000-8000-'), 2, 'sócio A alcança as duas imagens da UMP A');
 reset role;
 
 -- Apagar: só no mesmo dia do cadastro

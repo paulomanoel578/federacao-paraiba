@@ -12,7 +12,7 @@ export function PaginaEventos() {
   const programacoes = useProgramacoes(hoje, ate, true)
 
   return (
-    <section className="bg-fundo py-12">
+    <section className="bg-fundo pt-28 pb-20 sm:pt-36">
       <div className="mx-auto max-w-4xl space-y-6 px-4">
         <TituloSecao como="h1">Eventos</TituloSecao>
         <p className="text-center">Próximas programações abertas da federação e das UMPs.</p>

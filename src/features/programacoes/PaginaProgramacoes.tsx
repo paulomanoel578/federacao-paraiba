@@ -96,7 +96,9 @@ export function PaginaProgramacoes() {
 
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => mudarMes(-1)} className={botao} aria-label="Mês anterior">‹</button>
-        <p className="min-w-40 text-center text-lg font-semibold capitalize" aria-live="polite">{MESES[mes - 1]} de {ano}</p>
+        <p className="min-w-40 text-center text-lg font-semibold" aria-live="polite">
+          {MESES[mes - 1].charAt(0).toUpperCase() + MESES[mes - 1].slice(1)} de {ano}
+        </p>
         <button type="button" onClick={() => mudarMes(1)} className={botao} aria-label="Próximo mês">›</button>
         <div className="ml-auto flex gap-1" role="group" aria-label="Modo de exibição">
           {(['lista', 'calendario'] as const).map((m) => (
@@ -235,7 +237,7 @@ export function CartaoProgramacao({
   }
 
   return (
-    <Cartao className={`overflow-hidden p-0 ${p.cancelada ? 'opacity-75' : ''}`}>
+    <div className={`overflow-hidden rounded-cartao bg-branco shadow-cartao ${p.cancelada ? 'opacity-75' : ''}`}>
       <div className="sm:flex">
         {p.imagem_path && imagem.data && (
           <img src={imagem.data} alt="" className="h-44 w-full object-cover sm:h-auto sm:w-56" />
@@ -271,7 +273,7 @@ export function CartaoProgramacao({
           {erro && <p role="alert" className="mt-2 text-sm text-destaque-escuro">{erro}</p>}
         </div>
       </div>
-    </Cartao>
+    </div>
   )
 }
 

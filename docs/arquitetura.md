@@ -106,6 +106,12 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
   admissão/desligamento na data; categoria do cadastro no momento; cooperadores só se `conta_cooperadores`, **[CONFIRMAR]**).
   O tesoureiro da UMP registra o repasse (saída "Per capita à federação"); a federação confirma. Estorno de repasse
   registrado volta a pendente; de repasse confirmado é recusado. Cobranças, per capita e repasses não se apagam.
+- Programações (Fase 6): pública = qualquer pessoa (anon); interna de UMP = vínculo com a UMP (sócio incluído);
+  interna da federação = qualquer vínculo ativo. Editam secretário e presidente da UMP; admin e mesa na federação.
+  Imagens no bucket **privado** `programacoes/{ump_id|federacao}/{id}.webp`; o link assinado só sai se a pessoa
+  enxerga a programação que aponta para o arquivo (a política consulta `programacoes` com o RLS de quem pede).
+- Ligação sócio ↔ conta: `ligar_socio_conta`, pelo secretário da UMP (ou admin); `contas_de_socio` lista para o
+  secretário só as contas com vínculo de sócio na UMP.
 - Testes pgTAP para cada política: quem pode e quem **não** pode.
 
 ## 5. Estrutura de pastas

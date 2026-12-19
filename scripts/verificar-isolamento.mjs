@@ -127,5 +127,24 @@ conferir('sócio lê cobranças de outros sócios', await socio.from('cobrancas'
 conferir('sócio lê a configuração', await socio.from('config_contribuicao').select('id'), 'vazio')
 conferir('sócio lê repasses', await socio.from('repasses').select('id'), 'vazio')
 
+// Programações
+const progInterna = crypto.randomUUID()
+conferir('secretário A cria programação interna', await secA.from('programacoes').insert({ id: progInterna, ump_id: MANDACARU, titulo: 'Interna fictícia (verificação)', inicio: new Date().toISOString(), visibilidade: 'interna' }).select(), 1)
+const caminhoProg = `${MANDACARU}/${progInterna}.webp`
+conferir('secretário A envia a imagem', await secA.storage.from('programacoes').upload(caminhoProg, new Blob(['RIFF....WEBP'], { type: 'image/webp' }), { upsert: true }), 1)
+conferir('secretário A liga a imagem', await secA.from('programacoes').update({ imagem_path: caminhoProg }).eq('id', progInterna).select(), 1)
+conferir('sócio A assina a imagem da interna', await socio.storage.from('programacoes').createSignedUrl(caminhoProg, 60), 1)
+conferir('anônimo lê programação interna', await anon.from('programacoes').select('id').eq('id', progInterna), 'vazio')
+conferir('anônimo assina a imagem da interna', await anon.storage.from('programacoes').createSignedUrl(caminhoProg, 60), 'negado')
+conferir('pendente lê programação interna', await pend.from('programacoes').select('id').eq('id', progInterna), 'vazio')
+conferir('tesoureiro B lê programação interna da UMP A', await tesB.from('programacoes').select('id').eq('id', progInterna), 'vazio')
+conferir('tesoureiro B assina a imagem da interna A', await tesB.storage.from('programacoes').createSignedUrl(caminhoProg, 60), 'negado')
+conferir('tesoureiro B cria programação na UMP A', await tesB.from('programacoes').insert({ ump_id: MANDACARU, titulo: 'Intrusa', inicio: new Date().toISOString() }), 'negado')
+conferir('tesoureiro B altera programação da UMP A', await tesB.from('programacoes').update({ titulo: 'X' }).eq('id', progInterna).select(), 'negado-ou-vazio')
+conferir('secretário A cria programação da federação', await secA.from('programacoes').insert({ ump_id: null, titulo: 'Intrusa', inicio: new Date().toISOString() }), 'negado')
+conferir('sócio A lê a interna da própria UMP', await socio.from('programacoes').select('id').eq('id', progInterna), 1)
+conferir('admin lê programação interna de UMP', await admin.from('programacoes').select('id').eq('id', progInterna), 'vazio')
+conferir('tesoureiro B lista contas de sócio da UMP A', await tesB.rpc('contas_de_socio', { p_ump: MANDACARU }), 'negado')
+
 console.log(falhas ? `\n${falhas} falha(s).` : '\nIsolamento conferido.')
 process.exit(falhas ? 1 : 0)

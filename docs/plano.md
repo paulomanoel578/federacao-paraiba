@@ -43,11 +43,15 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
   - Validado em 19/12/2026: 228 testes pgTAP (75 da Fase 5), 93 Vitest (com as planilhas fictícias de contribuições
     e per capita em `contribuicoes.test.ts` e `percapita.test.ts`), 12 e2e e `npm run verificar:isolamento`
     (inclui cobranças, configuração e repasses); telas conferidas em 390 px e 1280 px.
-  - Pendente: tela para o admin ligar o cadastro de sócio à conta (a RPC `ligar_socio_conta` já existe).
+  - Ligação do cadastro de sócio à conta: feita pelo secretário na tela de sócios (Fase 6), porque a federação não lê nomes de sócios.
 
 ## Fase 6: Programações
-- [ ] CRUD com imagem, calendário, visibilidade
+- [x] CRUD com imagem, calendário, visibilidade
 - **Validar:** programação interna não aparece sem login
+  - Validado em 19/12/2026: 270 testes pgTAP (42 da Fase 6), 103 Vitest, 13 e2e e `npm run verificar:isolamento`
+    (anônimo, pendente e outra UMP não leem a interna nem assinam a imagem dela); telas em 390 px e 1280 px.
+  - Decidido em 19/12/2026: secretário e presidente editam as programações da UMP; admin e mesa, as da federação.
+    Cancelar mantém na agenda; apagar só no mesmo dia do cadastro.
 
 ## Fase 7: Documentos, GTSI e envios
 - [ ] Biblioteca, aba do GTSI, envios com status

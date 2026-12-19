@@ -26,7 +26,15 @@ export function Painel() {
           { para: '/app/admin/umps', rotulo: 'UMPs' },
         ]
       : []),
-    ...(perfil.vinculos.length > 0 ? [{ para: '/app/programacoes', rotulo: 'Programações' }] : []),
+    ...(perfil.vinculos.length > 0
+      ? [
+          { para: '/app/programacoes', rotulo: 'Programações' },
+          { para: '/app/documentos', rotulo: 'Documentos e GTSI' },
+        ]
+      : []),
+    ...(veSocios || perfil.vinculos.some((v) => v.papel === 'admin_federacao' || v.papel === 'mesa_federacao')
+      ? [{ para: '/app/envios', rotulo: 'Envios à federação' }]
+      : []),
     ...(editaDiretoria ? [{ para: '/app/diretoria', rotulo: 'Diretoria' }] : []),
     ...(veSocios ? [{ para: '/app/socios', rotulo: 'Sócios' }] : []),
     ...(veTesouraria

@@ -9,6 +9,9 @@ import { Painel } from '../features/auth/Painel'
 import { PaginaEmConstrucao } from '../features/publico/PaginaEmConstrucao'
 import { PaginaFederacao } from '../features/publico/PaginaFederacao'
 import { PaginaPerCapita } from '../features/percapita/PaginaPerCapita'
+import { PaginaDocumentos } from '../features/documentos/PaginaDocumentos'
+import { PaginaDownloads } from '../features/documentos/PaginaDownloads'
+import { PaginaEnvios } from '../features/envios/PaginaEnvios'
 import { PaginaEventos } from '../features/programacoes/PaginaEventos'
 import { PaginaProgramacoes } from '../features/programacoes/PaginaProgramacoes'
 import { PaginaInicial } from '../features/publico/PaginaInicial'
@@ -29,7 +32,7 @@ export const router = createBrowserRouter([
       { path: 'umps', element: <PaginaUmps /> },
       { path: 'secretarias', element: <PaginaEmConstrucao titulo="Secretarias" /> },
       { path: 'eventos', element: <PaginaEventos /> },
-      { path: 'downloads', element: <PaginaEmConstrucao titulo="Downloads" /> },
+      { path: 'downloads', element: <PaginaDownloads /> },
       { path: 'contato', element: <PaginaEmConstrucao titulo="Contato" /> },
       { path: '*', element: <NaoEncontrado /> },
     ],
@@ -51,6 +54,8 @@ export const router = createBrowserRouter([
           { path: 'contribuicoes', element: <PaginaContribuicoes /> },
           { path: 'per-capita', element: <PaginaPerCapita /> },
           { path: 'programacoes', element: <PaginaProgramacoes /> },
+          { path: 'documentos', element: <PaginaDocumentos /> },
+          { path: 'envios', element: <PaginaEnvios /> },
         ],
       },
     ],

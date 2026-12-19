@@ -213,6 +213,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"email_outbox": {
+                  Row: {
+                    "chave": string,"criado_em": string,"dados": NonNullable<Json>,"destinatario": string,"enviado_em": string | null,"id": string,"modelo": Database["public"]['Enums']["modelo_email"],"proxima_tentativa": string,"reservado_em": string | null,"status": Database["public"]['Enums']["status_email"],"tentativas": number,"ultimo_erro": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chave": string,"criado_em"?: string,"dados"?: NonNullable<Json>,"destinatario": string,"enviado_em"?: string | null,"id"?: string,"modelo": Database["public"]['Enums']["modelo_email"],"proxima_tentativa"?: string,"reservado_em"?: string | null,"status"?: Database["public"]['Enums']["status_email"],"tentativas"?: number,"ultimo_erro"?: string | null
+                  }
+                  Update: {
+                    "chave"?: string,"criado_em"?: string,"dados"?: NonNullable<Json>,"destinatario"?: string,"enviado_em"?: string | null,"id"?: string,"modelo"?: Database["public"]['Enums']["modelo_email"],"proxima_tentativa"?: string,"reservado_em"?: string | null,"status"?: Database["public"]['Enums']["status_email"],"tentativas"?: number,"ultimo_erro"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"envios": {
                   Row: {
                     "ano": number | null,"criado_em": string,"criado_por": string | null,"id": string,"mime": string,"observacao": string | null,"path": string,"reenvio_de": string | null,"respondido_em": string | null,"respondido_por": string | null,"status": Database["public"]['Enums']["status_envio"],"tamanho_bytes": number,"tipo": Database["public"]['Enums']["tipo_envio"],"titulo": string,"ump_id": string
@@ -604,6 +618,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"concluir_email":
+{ Args: { "p_erro"?: string,"p_id": string,"p_resultado": string }; Returns: undefined
+                           },
 "confirmar_repasse":
 { Args: { "p_repasse_id": string }; Returns: {
               "ano": number,
@@ -789,6 +806,9 @@ isOneToOne: false
 "recusar_usuario":
 { Args: { "p_perfil": string }; Returns: undefined
                            },
+"reenviar_email":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "registrar_comprovante":
 { Args: { "p_lancamento_id": string,"p_path": string }; Returns: {
               "criado_em": string,
@@ -881,6 +901,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"reservar_emails":
+{ Args: { "p_limite"?: number }; Returns: {
+              "dados": Json,"destinatario": string,"id": string,"modelo": Database["public"]['Enums']["modelo_email"],"tentativas": number
+            }[]
+                           },
 "responder_envio":
 { Args: { "p_envio_id": string,"p_observacao"?: string,"p_status": Database["public"]['Enums']["status_envio"] }; Returns: {
               "ano": number | null,
@@ -922,7 +947,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "categoria_socio": "ativo"|"cooperador","forma_pagamento": "dinheiro"|"pix"|"transferencia"|"cartao"|"outro","modalidade_contribuicao": "mensal"|"anual","papel": "admin_federacao"|"tesoureiro_federacao"|"mesa_federacao"|"presidente_ump"|"secretario_ump"|"tesoureiro_ump"|"socio","situacao_socio": "arrolado"|"desligado","status_cobranca": "pendente"|"paga"|"isenta","status_envio": "enviado"|"recebido"|"devolvido","status_perfil": "pendente"|"ativo"|"bloqueado","status_repasse": "pendente"|"registrado"|"confirmado","status_ump": "ativa"|"desativada","tipo_documento": "arquivo"|"link","tipo_envio": "relatorio_anual"|"estatistica"|"oficio"|"outro","tipo_lancamento": "entrada"|"saida","visibilidade_programacao": "publica"|"interna"
+            "categoria_socio": "ativo"|"cooperador","forma_pagamento": "dinheiro"|"pix"|"transferencia"|"cartao"|"outro","modalidade_contribuicao": "mensal"|"anual","modelo_email": "usuario_pendente"|"usuario_alocado"|"usuario_recusado"|"envio_novo"|"envio_respondido"|"repasse_registrado"|"repasse_confirmado"|"per_capita_prazo","papel": "admin_federacao"|"tesoureiro_federacao"|"mesa_federacao"|"presidente_ump"|"secretario_ump"|"tesoureiro_ump"|"socio","situacao_socio": "arrolado"|"desligado","status_cobranca": "pendente"|"paga"|"isenta","status_email": "pendente"|"enviando"|"enviado"|"falhou","status_envio": "enviado"|"recebido"|"devolvido","status_perfil": "pendente"|"ativo"|"bloqueado","status_repasse": "pendente"|"registrado"|"confirmado","status_ump": "ativa"|"desativada","tipo_documento": "arquivo"|"link","tipo_envio": "relatorio_anual"|"estatistica"|"oficio"|"outro","tipo_lancamento": "entrada"|"saida","visibilidade_programacao": "publica"|"interna"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1038,7 +1063,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "categoria_socio": ["ativo", "cooperador"],"forma_pagamento": ["dinheiro", "pix", "transferencia", "cartao", "outro"],"modalidade_contribuicao": ["mensal", "anual"],"papel": ["admin_federacao", "tesoureiro_federacao", "mesa_federacao", "presidente_ump", "secretario_ump", "tesoureiro_ump", "socio"],"situacao_socio": ["arrolado", "desligado"],"status_cobranca": ["pendente", "paga", "isenta"],"status_envio": ["enviado", "recebido", "devolvido"],"status_perfil": ["pendente", "ativo", "bloqueado"],"status_repasse": ["pendente", "registrado", "confirmado"],"status_ump": ["ativa", "desativada"],"tipo_documento": ["arquivo", "link"],"tipo_envio": ["relatorio_anual", "estatistica", "oficio", "outro"],"tipo_lancamento": ["entrada", "saida"],"visibilidade_programacao": ["publica", "interna"]
+            "categoria_socio": ["ativo", "cooperador"],"forma_pagamento": ["dinheiro", "pix", "transferencia", "cartao", "outro"],"modalidade_contribuicao": ["mensal", "anual"],"modelo_email": ["usuario_pendente", "usuario_alocado", "usuario_recusado", "envio_novo", "envio_respondido", "repasse_registrado", "repasse_confirmado", "per_capita_prazo"],"papel": ["admin_federacao", "tesoureiro_federacao", "mesa_federacao", "presidente_ump", "secretario_ump", "tesoureiro_ump", "socio"],"situacao_socio": ["arrolado", "desligado"],"status_cobranca": ["pendente", "paga", "isenta"],"status_email": ["pendente", "enviando", "enviado", "falhou"],"status_envio": ["enviado", "recebido", "devolvido"],"status_perfil": ["pendente", "ativo", "bloqueado"],"status_repasse": ["pendente", "registrado", "confirmado"],"status_ump": ["ativa", "desativada"],"tipo_documento": ["arquivo", "link"],"tipo_envio": ["relatorio_anual", "estatistica", "oficio", "outro"],"tipo_lancamento": ["entrada", "saida"],"visibilidade_programacao": ["publica", "interna"]
           }
         }
 } as const

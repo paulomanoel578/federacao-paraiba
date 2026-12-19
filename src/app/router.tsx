@@ -1,28 +1,24 @@
 import { createBrowserRouter } from 'react-router'
 
-import { PainelUsuarios } from '../features/admin/PainelUsuarios'
-import { PaginaContribuicoes } from '../features/contribuicoes/PaginaContribuicoes'
-import { PaginaDiretoria } from '../features/diretoria/PaginaDiretoria'
 import { GuardaApp } from '../features/auth/GuardaApp'
 import { PaginaEntrar } from '../features/auth/PaginaEntrar'
-import { Painel } from '../features/auth/Painel'
-import { PaginaEmConstrucao } from '../features/publico/PaginaEmConstrucao'
-import { PaginaFederacao } from '../features/publico/PaginaFederacao'
-import { PaginaPerCapita } from '../features/percapita/PaginaPerCapita'
-import { PaginaDocumentos } from '../features/documentos/PaginaDocumentos'
 import { PaginaDownloads } from '../features/documentos/PaginaDownloads'
-import { PainelEmails } from '../features/emails/PainelEmails'
-import { PaginaEnvios } from '../features/envios/PaginaEnvios'
 import { PaginaEventos } from '../features/programacoes/PaginaEventos'
-import { PaginaProgramacoes } from '../features/programacoes/PaginaProgramacoes'
+import { PaginaContato } from '../features/publico/PaginaContato'
+import { PaginaFederacao } from '../features/publico/PaginaFederacao'
 import { PaginaInicial } from '../features/publico/PaginaInicial'
+import { PaginaSecretarias } from '../features/publico/PaginaSecretarias'
+import { PaginaUmp } from '../features/publico/PaginaUmp'
 import { PaginaUmps } from '../features/publico/PaginaUmps'
-import { PaginaSocios } from '../features/socios/PaginaSocios'
-import { PaginaTesouraria } from '../features/tesouraria/PaginaTesouraria'
-import { AdminUmps } from '../features/umps/AdminUmps'
 import { LayoutInterno } from './layouts/LayoutInterno'
 import { LayoutPublico } from './layouts/LayoutPublico'
 import { NaoEncontrado } from './NaoEncontrado'
+
+// Telas internas carregadas sob demanda: o site público (e o celular de quem só visita) não baixa a tesouraria,
+// os relatórios em PDF etc.
+const sob = <T,>(carregar: () => Promise<T>, nome: keyof T) => async () => ({
+  Component: (await carregar())[nome] as React.ComponentType,
+})
 
 export const router = createBrowserRouter([
   {
@@ -31,10 +27,11 @@ export const router = createBrowserRouter([
       { index: true, element: <PaginaInicial /> },
       { path: 'federacao', element: <PaginaFederacao /> },
       { path: 'umps', element: <PaginaUmps /> },
-      { path: 'secretarias', element: <PaginaEmConstrucao titulo="Secretarias" /> },
+      { path: 'umps/:id', element: <PaginaUmp /> },
+      { path: 'secretarias', element: <PaginaSecretarias /> },
       { path: 'eventos', element: <PaginaEventos /> },
       { path: 'downloads', element: <PaginaDownloads /> },
-      { path: 'contato', element: <PaginaEmConstrucao titulo="Contato" /> },
+      { path: 'contato', element: <PaginaContato /> },
       { path: '*', element: <NaoEncontrado /> },
     ],
   },
@@ -46,18 +43,25 @@ export const router = createBrowserRouter([
       {
         element: <GuardaApp />,
         children: [
-          { index: true, element: <Painel /> },
-          { path: 'admin/usuarios', element: <PainelUsuarios /> },
-          { path: 'admin/umps', element: <AdminUmps /> },
-          { path: 'admin/emails', element: <PainelEmails /> },
-          { path: 'diretoria', element: <PaginaDiretoria /> },
-          { path: 'socios', element: <PaginaSocios /> },
-          { path: 'tesouraria', element: <PaginaTesouraria /> },
-          { path: 'contribuicoes', element: <PaginaContribuicoes /> },
-          { path: 'per-capita', element: <PaginaPerCapita /> },
-          { path: 'programacoes', element: <PaginaProgramacoes /> },
-          { path: 'documentos', element: <PaginaDocumentos /> },
-          { path: 'envios', element: <PaginaEnvios /> },
+          { index: true, lazy: sob(() => import('../features/auth/Painel'), 'Painel') },
+          { path: 'admin/usuarios', lazy: sob(() => import('../features/admin/PainelUsuarios'), 'PainelUsuarios') },
+          { path: 'admin/umps', lazy: sob(() => import('../features/umps/AdminUmps'), 'AdminUmps') },
+          { path: 'admin/emails', lazy: sob(() => import('../features/emails/PainelEmails'), 'PainelEmails') },
+          { path: 'admin/site', lazy: sob(() => import('../features/publico/EditarSite'), 'EditarSite') },
+          { path: 'diretoria', lazy: sob(() => import('../features/diretoria/PaginaDiretoria'), 'PaginaDiretoria') },
+          { path: 'socios', lazy: sob(() => import('../features/socios/PaginaSocios'), 'PaginaSocios') },
+          { path: 'tesouraria', lazy: sob(() => import('../features/tesouraria/PaginaTesouraria'), 'PaginaTesouraria') },
+          {
+            path: 'contribuicoes',
+            lazy: sob(() => import('../features/contribuicoes/PaginaContribuicoes'), 'PaginaContribuicoes'),
+          },
+          { path: 'per-capita', lazy: sob(() => import('../features/percapita/PaginaPerCapita'), 'PaginaPerCapita') },
+          {
+            path: 'programacoes',
+            lazy: sob(() => import('../features/programacoes/PaginaProgramacoes'), 'PaginaProgramacoes'),
+          },
+          { path: 'documentos', lazy: sob(() => import('../features/documentos/PaginaDocumentos'), 'PaginaDocumentos') },
+          { path: 'envios', lazy: sob(() => import('../features/envios/PaginaEnvios'), 'PaginaEnvios') },
         ],
       },
     ],

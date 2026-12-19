@@ -5,15 +5,18 @@ type Props = {
   className?: string
 }
 
+// Versões WebP reduzidas das logos oficiais de public/marca (mesmo desenho, só menores para a tela).
 const arquivos = {
-  horizontal: '/marca/logo-horizontal.png',
-  emblema: '/marca/logo.png',
+  horizontal: { src: '/marca/logo-horizontal.webp', largura: 480, altura: 165 },
+  emblema: { src: '/marca/logo.webp', largura: 240, altura: 254 },
 } as const
 
 export function Logo({ variante = 'horizontal', sobreEscuro = false, className = '' }: Props) {
   const img = (
     <img
-      src={arquivos[variante]}
+      src={arquivos[variante].src}
+      width={arquivos[variante].largura}
+      height={arquivos[variante].altura}
       alt="Federação Paraíba de Mocidades"
       className={`block h-full w-auto ${sobreEscuro ? '' : className}`}
     />

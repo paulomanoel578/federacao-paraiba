@@ -59,8 +59,8 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
 - **Validar:** Lighthouse e teste em um celular real
 
 ## Fase 10: Publicação
-- [ ] Projeto Supabase de produção, Cloudflare, OAuth do Google em produção
-- [ ] Keep-alive, backup semanal criptografado e **um teste de restauração**
+- [ ] Projeto Supabase de produção e Vercel (conta pessoal do Paulo; rewrite de SPA em `vercel.json`), OAuth do Google em produção
+- [ ] Keep-alive (GitHub Actions), backup semanal criptografado e **um teste de restauração**
 - [ ] Guia de uma página por perfil; roteiro de troca anual de diretoria
 - [ ] Piloto com uma UMP por um mês antes de liberar para todas
 
@@ -74,6 +74,6 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
 - [x] Cliente OAuth do Google na conta institucional (15/12/2026: cliente de desenvolvimento local; o de produção fica para a Fase 10)
 - [ ] Revisão do termo de privacidade pela diretoria (`src/features/auth/termo/termo-v1.md`)
 - [ ] PDF atual do GTSI
-- [x] E-mail institucional: federacaoparaibaump@gmail.com (contas de Google, Supabase, Cloudflare e GitHub ficam nele)
+- [x] E-mail institucional: federacaoparaibaump@gmail.com (Google Cloud/OAuth e envio de e-mail ficam nele; Vercel, Supabase e GitHub ficam na conta pessoal do Paulo, decidido em 19/12/2026)
 - [x] Recuperar a senha desse e-mail, trocá-la e conferir telefone/e-mail de recuperação (15/12/2026; verificação em duas etapas ativa)
 - [ ] Lista de UMPs reais (nome, igreja, cidade), cadastrada pelo app

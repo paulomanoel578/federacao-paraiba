@@ -2,30 +2,31 @@
 
 ## 1. Visão geral
 ```
-Navegador (PWA React)  <- hospedado na Cloudflare
+Navegador (PWA React)  <- hospedado na Vercel
    |
    v
 Supabase: Auth (Google) | Postgres + RLS | Storage privado | Edge Functions
                                   |
                           email_outbox -> Edge Function -> provedor de e-mail
-Agendados: keep-alive e rotina de e-mails | backup semanal (GitHub Actions)
+Agendados: keep-alive diário e backup semanal (GitHub Actions) | rotina de e-mails
 ```
 
 ## 2. Serviços gratuitos e limites (conferidos em 14/12/2026; reconferir antes de publicar)
 | Item | Escolha | Atenção |
 |---|---|---|
 | Banco, login, arquivos | Supabase Free | 500 MB de banco, 1 GB de arquivos, pausa após 1 semana sem uso, sem backup automático, máximo de 2 projetos ativos |
-| Hospedagem | Cloudflare | Sem a restrição de uso não comercial do plano Hobby da Vercel |
+| Hospedagem | Vercel Hobby | Plano para uso pessoal ou **não comercial**: o app é sem fins lucrativos e sem cobrança on-line. Rewrite de SPA em `vercel.json` (decidido em 19/12/2026, no lugar da Cloudflare) |
 | E-mail (início) | Google Apps Script em uma conta Gmail da federação | Não exige domínio; cota diária baixa (cerca de 100 destinatários em conta comum; conferir) |
 | E-mail (depois) | Resend Free | Até 100 por dia; para enviar a terceiros é preciso domínio próprio verificado (domínio é pago) |
 
 Mitigações obrigatórias:
-- **Pausa:** tarefa agendada (Cron Trigger da Cloudflare) faz uma consulta simples diariamente.
+- **Pausa:** workflow agendado do GitHub Actions faz uma consulta simples diariamente (grátis, junto do backup).
 - **Backup:** workflow semanal com `supabase db dump` e cópia do Storage, **criptografados**, em repositório privado ou Drive da federação.
 - **Espaço:** compressão de imagem (lado maior de 1600 px) e painel de uso do Storage.
 - O e-mail fica atrás de uma interface `enviarEmail()`, para trocar de provedor sem mexer nas regras.
 
-As contas (Supabase, Cloudflare, Google, GitHub) devem pertencer a um **e-mail institucional da federação**, não a uma pessoa, por causa da troca anual de diretoria.
+Contas (decidido por Paulo em 19/12/2026): **Vercel, Supabase e GitHub** ficam na conta pessoal do Paulo, com possibilidade de transferência
+se a diretoria mudar. **Google Cloud (OAuth) e o Gmail de envio** ficam no e-mail institucional da federação.
 
 ## 3. Modelo de dados
 Valores em centavos. Todas as tabelas têm `id uuid`, `criado_em`, `criado_por`.

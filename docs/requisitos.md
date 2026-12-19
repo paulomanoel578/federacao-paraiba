@@ -57,7 +57,8 @@ cadastradas pelo administrador.
 
 ### 3.6 Contribuições dos sócios
 - Cada UMP escolhe **mensalidade** ou **anuidade** e informa o valor. Mudanças valem dali em diante.
-- O sistema gera as cobranças por sócio. **[CONFIRMAR]** Padrão: somente para sócios ativos.
+- O sistema gera as cobranças por sócio arrolado, **ativos e cooperadores** (decidido em 19/12/2026); desligados ficam de fora.
+  Cada UMP pode desligar a cobrança de cooperadores na configuração.
 - Dar baixa em uma cobrança cria o lançamento de entrada correspondente (sem digitar duas vezes).
 - Situação por sócio: em dia, pendente, isento.
 

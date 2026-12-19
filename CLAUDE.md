@@ -15,7 +15,7 @@ Leia antes de qualquer tarefa:
 - React + Vite + TypeScript (strict), Tailwind CSS, React Router, TanStack Query
 - Formulários: React Hook Form + Zod
 - Backend: Supabase (Postgres, Auth com Google, Storage, Edge Functions)
-- Hospedagem: Cloudflare (site estático)
+- Hospedagem: Vercel (site estático, plano Hobby, conta pessoal do Paulo; decidido em 19/12/2026)
 - Testes: Vitest (unidade), pgTAP via `supabase test db` (RLS), Playwright (fluxos)
 
 ## Regras inegociáveis

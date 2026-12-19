@@ -64,9 +64,14 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
     pelo admin no próprio app (pendente com o Paulo).
 
 ## Fase 8: E-mails
-- [ ] `email_outbox`, gatilhos, Edge Function, adaptador do Apps Script, reenvio em falha
-- [ ] Lembretes agendados do per capita
+- [x] `email_outbox`, gatilhos, Edge Function, adaptador do Apps Script, reenvio em falha
+- [x] Lembretes agendados do per capita
 - **Validar:** cada gatilho da tabela envia uma única vez
+  - Validado em 19/12/2026: 343 testes pgTAP (29 da Fase 8: cada gatilho, chave única, lembretes de 15 e 3 dias,
+    cota e novas tentativas), 132 Vitest, 16 e2e e `npm run verificar:isolamento`. Ponta a ponta local:
+    pg_cron -> Vault -> pg_net -> Edge Function (provedor de teste) enviou 7 avisos; a segunda chamada enviou 0.
+  - Pendente (Fase 10, com o Paulo): criar o Apps Script na conta institucional (`scripts/apps-script/LEIA-ME.md`),
+    secrets da função e os dois segredos no Vault.
 
 ## Fase 9: Páginas públicas e PWA
 - [ ] Início, sobre, diretoria, mapa, agenda; instalação no celular; acessibilidade

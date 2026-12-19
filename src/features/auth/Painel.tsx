@@ -24,6 +24,7 @@ export function Painel() {
       ? [
           { para: '/app/admin/usuarios', rotulo: 'Usuários e papéis' },
           { para: '/app/admin/umps', rotulo: 'UMPs' },
+          { para: '/app/admin/emails', rotulo: 'E-mails automáticos' },
         ]
       : []),
     ...(perfil.vinculos.length > 0

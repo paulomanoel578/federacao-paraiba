@@ -118,6 +118,12 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
 - Envios (Fase 7): bucket **privado** `envios/{ump_id}/{envio_id}.{ext}`, sem update nem delete (arquivo enviado não
   se troca). Enviam presidente e secretário da UMP ativa (`registrar_envio`); leem eles, o tesoureiro da UMP, o admin
   e a mesa. Admin e mesa respondem (`responder_envio`); devolução exige observação; reenvio aponta `reenvio_de`.
+- E-mails (Fase 8): gatilhos `security definer` enfileiram em `email_outbox` com **chave única** (o mesmo aviso nunca
+  entra duas vezes). Dados mínimos, sem sócios nem observações. O admin lê só a situação (sem `dados`); só a
+  `service_role` reserva e conclui. `pg_cron` aciona a Edge Function `enviar-emails` a cada 5 min via `pg_net`, com URL e
+  segredo no **Vault**; lembretes do per capita às 8h (Fortaleza). Provedor atrás de `EnviarEmail`
+  (`supabase/functions/_shared/emails.ts`): Apps Script hoje, Resend depois. Erro: até 5 tentativas com espera
+  crescente; cota diária: volta à fila às 8h do dia seguinte. Logs só com contagens.
 - Testes pgTAP para cada política: quem pode e quem **não** pode.
 
 ## 5. Estrutura de pastas

@@ -171,5 +171,14 @@ conferir('secretário A marca o próprio envio como recebido', await secA.rpc('r
 conferir('admin lê o envio', await admin.from('envios').select('id').eq('id', envioA), 1)
 conferir('admin assina o arquivo do envio', await admin.storage.from('envios').createSignedUrl(caminhoEnvio, 60), 1)
 
+// Fila de e-mails
+conferir('admin lê a situação da fila', await admin.from('email_outbox').select('id, status'), 1)
+conferir('admin lê os dados dos avisos', await admin.from('email_outbox').select('dados'), 'negado')
+conferir('secretário A lê a fila', await secA.from('email_outbox').select('id'), 'vazio')
+conferir('anônimo lê a fila', await anon.from('email_outbox').select('id'), 'negado')
+conferir('secretário A reserva e-mails', await secA.rpc('reservar_emails', { p_limite: 5 }), 'negado')
+conferir('admin reserva e-mails', await admin.rpc('reservar_emails', { p_limite: 5 }), 'negado')
+conferir('secretário A conclui e-mail', await secA.rpc('concluir_email', { p_id: crypto.randomUUID(), p_resultado: 'enviado' }), 'negado')
+
 console.log(falhas ? `\n${falhas} falha(s).` : '\nIsolamento conferido.')
 process.exit(falhas ? 1 : 0)

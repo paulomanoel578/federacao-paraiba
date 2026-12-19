@@ -11,6 +11,7 @@ import { PaginaFederacao } from '../features/publico/PaginaFederacao'
 import { PaginaPerCapita } from '../features/percapita/PaginaPerCapita'
 import { PaginaDocumentos } from '../features/documentos/PaginaDocumentos'
 import { PaginaDownloads } from '../features/documentos/PaginaDownloads'
+import { PainelEmails } from '../features/emails/PainelEmails'
 import { PaginaEnvios } from '../features/envios/PaginaEnvios'
 import { PaginaEventos } from '../features/programacoes/PaginaEventos'
 import { PaginaProgramacoes } from '../features/programacoes/PaginaProgramacoes'
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Painel /> },
           { path: 'admin/usuarios', element: <PainelUsuarios /> },
           { path: 'admin/umps', element: <AdminUmps /> },
+          { path: 'admin/emails', element: <PainelEmails /> },
           { path: 'diretoria', element: <PaginaDiretoria /> },
           { path: 'socios', element: <PaginaSocios /> },
           { path: 'tesouraria', element: <PaginaTesouraria /> },

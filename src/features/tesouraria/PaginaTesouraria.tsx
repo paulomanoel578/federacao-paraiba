@@ -7,11 +7,10 @@ import { Cartao } from '../../components/Cartao'
 import { formatarData, formatarDataISO, hojeISO } from '../../lib/datas'
 import { formatarCentavos, reaisParaCentavos } from '../../lib/moeda'
 import { supabase } from '../../lib/supabase'
-import { usePerfil } from '../auth/usePerfil'
 import { baixarTexto } from '../socios/csv'
 import { useSocios } from '../socios/socios'
-import { useUmps } from '../umps/umps'
 import { baixarComprovante, enviarComprovante } from './comprovantes'
+import { useEscopos, type Escopo } from './escopos'
 import { baixarBytes, csvDeLancamentos, pdfLivroCaixa, type LinhaRelatorio } from './relatorios'
 import {
   esquemaLancamento,
@@ -33,28 +32,6 @@ import {
 const campo = 'mt-1 w-full rounded-md border border-texto/30 px-3 py-2'
 const botao = 'rounded-md border border-texto/30 px-3 py-1.5 text-sm font-semibold hover:bg-fundo disabled:opacity-50'
 const botaoPrincipal = 'rounded-md bg-destaque px-4 py-2 font-semibold text-branco hover:bg-destaque-escuro disabled:opacity-50'
-
-type Escopo = { id: string; nome: string; desativada: boolean; podeLancar: boolean }
-
-/** UMPs cuja tesouraria o usuário vê; lança só o tesoureiro de UMP ativa (o banco confere de novo). */
-function useEscopos(): Escopo[] | null {
-  const { data: eu } = usePerfil()
-  const { data: umps } = useUmps()
-  if (!eu || !umps) return null
-  const papeis = new Map<string, Set<string>>()
-  for (const v of eu.vinculos) {
-    if (!v.ump_id || !['presidente_ump', 'tesoureiro_ump'].includes(v.papel)) continue
-    papeis.set(v.ump_id, (papeis.get(v.ump_id) ?? new Set()).add(v.papel))
-  }
-  return umps
-    .filter((u) => papeis.has(u.id))
-    .map((u) => ({
-      id: u.id,
-      nome: u.nome,
-      desativada: u.status === 'desativada',
-      podeLancar: u.status === 'ativa' && papeis.get(u.id)!.has('tesoureiro_ump'),
-    }))
-}
 
 export function PaginaTesouraria() {
   const escopos = useEscopos()

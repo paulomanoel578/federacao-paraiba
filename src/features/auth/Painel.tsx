@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 
 import { Cartao } from '../../components/Cartao'
 import { formatarDataISO } from '../../lib/datas'
+import { MinhaSituacao } from '../contribuicoes/MinhaSituacao'
 import { ConfigFaixaEtaria, TotaisSocios } from '../socios/PainelFederacao'
 import { TotaisTesouraria } from '../tesouraria/TotaisTesouraria'
 import { ehPapelFederacao, ROTULO_PAPEL } from './papeis'
@@ -17,6 +18,7 @@ export function Painel() {
   )
   const veTesouraria = perfil.vinculos.some((v) => ['presidente_ump', 'tesoureiro_ump'].includes(v.papel))
   const daFederacao = perfil.vinculos.some((v) => ehPapelFederacao(v.papel))
+  const ehSocio = perfil.vinculos.some((v) => v.papel === 'socio')
   const atalhos = [
     ...(perfil.ehAdmin
       ? [
@@ -26,7 +28,13 @@ export function Painel() {
       : []),
     ...(editaDiretoria ? [{ para: '/app/diretoria', rotulo: 'Diretoria' }] : []),
     ...(veSocios ? [{ para: '/app/socios', rotulo: 'Sócios' }] : []),
-    ...(veTesouraria ? [{ para: '/app/tesouraria', rotulo: 'Tesouraria' }] : []),
+    ...(veTesouraria
+      ? [
+          { para: '/app/tesouraria', rotulo: 'Tesouraria' },
+          { para: '/app/contribuicoes', rotulo: 'Contribuições' },
+        ]
+      : []),
+    ...(veTesouraria || daFederacao ? [{ para: '/app/per-capita', rotulo: 'Per capita' }] : []),
   ]
 
   return (
@@ -64,6 +72,7 @@ export function Painel() {
         </Cartao>
       )}
 
+      {ehSocio && <MinhaSituacao perfilId={perfil.id} />}
       {daFederacao && <TotaisSocios />}
       {daFederacao && <TotaisTesouraria podeReabrir={perfil.ehAdmin} />}
       {perfil.ehAdmin && <ConfigFaixaEtaria />}

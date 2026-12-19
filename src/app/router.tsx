@@ -1,12 +1,14 @@
 import { createBrowserRouter } from 'react-router'
 
 import { PainelUsuarios } from '../features/admin/PainelUsuarios'
+import { PaginaContribuicoes } from '../features/contribuicoes/PaginaContribuicoes'
 import { PaginaDiretoria } from '../features/diretoria/PaginaDiretoria'
 import { GuardaApp } from '../features/auth/GuardaApp'
 import { PaginaEntrar } from '../features/auth/PaginaEntrar'
 import { Painel } from '../features/auth/Painel'
 import { PaginaEmConstrucao } from '../features/publico/PaginaEmConstrucao'
 import { PaginaFederacao } from '../features/publico/PaginaFederacao'
+import { PaginaPerCapita } from '../features/percapita/PaginaPerCapita'
 import { PaginaInicial } from '../features/publico/PaginaInicial'
 import { PaginaUmps } from '../features/publico/PaginaUmps'
 import { PaginaSocios } from '../features/socios/PaginaSocios'
@@ -44,6 +46,8 @@ export const router = createBrowserRouter([
           { path: 'diretoria', element: <PaginaDiretoria /> },
           { path: 'socios', element: <PaginaSocios /> },
           { path: 'tesouraria', element: <PaginaTesouraria /> },
+          { path: 'contribuicoes', element: <PaginaContribuicoes /> },
+          { path: 'per-capita', element: <PaginaPerCapita /> },
         ],
       },
     ],

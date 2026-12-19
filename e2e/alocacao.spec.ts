@@ -37,4 +37,27 @@ test('novo usuário aceita o termo, espera, é alocado pelo admin e entra', asyn
   // 4. A tela de admin, aberta direto, não mostra dados a quem não é admin.
   await usuario.goto('/app/admin/usuarios')
   await expect(usuario.getByRole('alert')).toContainText('Acesso restrito')
+
+  // 5. Admin edita o papel sem encerrar; cancelar não muda nada.
+  const vinculo = admin.getByRole('listitem').filter({ hasText: email })
+  await vinculo.getByRole('button', { name: 'Editar' }).click()
+  await expect(vinculo.getByLabel('Papel', { exact: true })).toHaveValue('secretario_ump')
+  await vinculo.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(vinculo).toContainText('Secretário da UMP · UMP Mandacaru')
+  await vinculo.getByRole('button', { name: 'Editar' }).click()
+  await vinculo.getByLabel('Papel', { exact: true }).selectOption('tesoureiro_ump')
+  await vinculo.getByRole('button', { name: 'Salvar' }).click()
+  await expect(vinculo).toContainText('Tesoureiro da UMP · UMP Mandacaru')
+  await expect(vinculo.getByRole('button', { name: 'Salvar' })).toHaveCount(0)
+
+  // 6. Sem nenhum papel, a pessoa ainda pode receber outro.
+  await vinculo.getByRole('button', { name: 'Encerrar' }).click()
+  await expect(vinculo).toHaveCount(0)
+  await admin.getByLabel('Pessoa').selectOption({ label: email })
+  const adicionar = admin.getByRole('form', { name: 'Adicionar papel' })
+  await adicionar.getByLabel('Papel', { exact: true }).selectOption('mesa_federacao')
+  await adicionar.getByRole('button', { name: 'Adicionar' }).click()
+  await expect(vinculo).toContainText('Mesa da federação · Federação')
+  await usuario.goto('/app')
+  await expect(usuario.getByText('Mesa da federação')).toBeVisible()
 })

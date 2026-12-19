@@ -1,4 +1,4 @@
-import { esquemaAlocacao, paraRpc } from './esquemaAlocacao'
+import { esquemaAlocacao, paraRpc, paraRpcEdicao } from './esquemaAlocacao'
 
 const base = { papel: 'secretario_ump' as const, umpId: 'ump-1', inicio: '2026-01-01', fim: '' }
 
@@ -35,5 +35,20 @@ describe('paraRpc', () => {
       p_inicio: '2026-01-01',
       p_fim: undefined,
     })
+  })
+})
+
+describe('paraRpcEdicao', () => {
+  it('identifica o vínculo e leva os campos do formulário', () => {
+    expect(paraRpcEdicao('v', { ...base, fim: '2026-12-31' })).toEqual({
+      p_vinculo: 'v',
+      p_papel: 'secretario_ump',
+      p_ump: 'ump-1',
+      p_inicio: '2026-01-01',
+      p_fim: '2026-12-31',
+    })
+  })
+  it('trocar para papel de federação solta a UMP', () => {
+    expect(paraRpcEdicao('v', { ...base, papel: 'mesa_federacao' }).p_ump).toBeUndefined()
   })
 })

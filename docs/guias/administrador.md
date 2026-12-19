@@ -10,6 +10,10 @@ ninguém fique trancado do lado de fora.
    papéis de UMP), o **início** e, se souber, o **fim da gestão**.
 3. Se não reconhecer a pessoa, use **Recusar acesso**. Ela recebe um e-mail avisando.
 
+Para corrigir um papel, a UMP ou as datas, use **Editar** em "Vínculos vigentes": muda na hora, sem encerrar. Para
+dar mais um papel a quem já foi liberado (ou devolver um a quem ficou sem nenhum), use **Adicionar papel**. Ninguém
+altera o próprio papel.
+
 Para tirar um papel (alguém saiu da diretoria), use **Encerrar** em "Vínculos vigentes". O histórico fica guardado.
 
 ## UMPs

@@ -23,14 +23,22 @@ export const esquemaAlocacao = z
 
 export type DadosAlocacao = z.infer<typeof esquemaAlocacao>
 
-/** Converte o formulário nos parâmetros da RPC alocar_usuario. */
-export function paraRpc(perfilId: string, d: DadosAlocacao) {
+function camposRpc(d: DadosAlocacao) {
   return {
-    p_perfil: perfilId,
     p_papel: d.papel,
     // Papel de federação nunca leva UMP, mesmo que algo tenha ficado selecionado.
     p_ump: ehPapelFederacao(d.papel) ? undefined : d.umpId,
     p_inicio: d.inicio,
     p_fim: d.fim || undefined,
   }
+}
+
+/** Converte o formulário nos parâmetros da RPC alocar_usuario. */
+export function paraRpc(perfilId: string, d: DadosAlocacao) {
+  return { p_perfil: perfilId, ...camposRpc(d) }
+}
+
+/** Converte o formulário nos parâmetros da RPC editar_vinculo. */
+export function paraRpcEdicao(vinculoId: string, d: DadosAlocacao) {
+  return { p_vinculo: vinculoId, ...camposRpc(d) }
 }

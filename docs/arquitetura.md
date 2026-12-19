@@ -75,11 +75,12 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
   e `encerrado_em` nulo (revogação imediata pelo admin).
 - Cada tabela recebe `GRANT` explícito: tabelas novas não ficam expostas sozinhas na Data API.
 - Clientes não gravam em `perfis` nem `vinculos`: só as RPCs `aceitar_termo`, `alocar_usuario`,
-  `recusar_usuario` e `encerrar_vinculo` (validam o papel por dentro). `definir_admin_inicial` só pela `service_role`.
+  `recusar_usuario`, `editar_vinculo` e `encerrar_vinculo` (validam o papel por dentro). Editar altera a própria linha e
+  a auditoria guarda o antes e o depois. `definir_admin_inicial` só pela `service_role`.
 - Frontend usa a chave **publicável**; a chave secreta só existe em scripts locais e no servidor.
 - Ordem das telas internas: login → recusado → termo de privacidade → espera (pendente) → painel.
 - Federação enxerga **totais** das UMPs (sócios ativos, per capita, envios) por views ou funções agregadas. **Não** lê nomes de sócios nem lançamentos (confirmado em 14/12/2026).
-- Somente `admin_federacao` cria vínculos. Ninguém altera o próprio papel.
+- Somente `admin_federacao` cria e edita vínculos. Ninguém altera o próprio papel.
 - Sócios (Fase 3): o secretário gerencia; presidente e tesoureiro da UMP só leem; o sócio lê o próprio cadastro.
   O cliente não grava `perfil_id` (grant por coluna). Sócio não muda de UMP. Não se apaga sócio: sai por
   desligamento; exclusão só corrige cadastro feito por engano no mesmo dia. Duplicidade (nome + nascimento) é recusada.

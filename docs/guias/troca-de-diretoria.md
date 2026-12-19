@@ -10,8 +10,9 @@ Faça logo após a posse das novas diretorias (federação e UMPs). Tempo estima
 
 ## Na troca (administrador)
 - [ ] Em **Usuários e papéis**, **Encerrar** os vínculos de quem saiu (presidente, secretário, tesoureiro, mesa).
-  Quem continua sócio mantém o papel de sócio.
+  Quem continua sócio mantém o papel de sócio. Não use **Editar** aqui: encerrar guarda quem ocupou cada cargo.
 - [ ] Pedir aos novos que entrem no app com a conta Google e **atribuir os papéis** (com início e fim da gestão).
+  Para quem já foi liberado, use **Adicionar papel**.
 - [ ] Conferir que há **dois administradores** ativos. Se o administrador mudou, atribuir o papel ao novo **antes**
   de encerrar o antigo.
 - [ ] Atualizar a **Diretoria** da federação e pedir a cada UMP que atualize a sua (aparece no site).

@@ -732,6 +732,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"editar_vinculo":
+{ Args: { "p_fim"?: string,"p_inicio": string,"p_papel": Database["public"]['Enums']["papel"],"p_ump"?: string,"p_vinculo": string }; Returns: undefined
+                           },
 "encerrar_vinculo":
 { Args: { "p_vinculo": string }; Returns: undefined
                            },

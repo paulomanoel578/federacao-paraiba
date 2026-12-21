@@ -7,7 +7,7 @@ const mesAtual = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fo
 test('secretário da UMP A gerencia sócios e não vê os da UMP B', async ({ page }) => {
   const sufixo = Date.now()
   await entrarComo(page, 'secretario.a@exemplo.test')
-  await page.getByRole('link', { name: /^Sócios/ }).click()
+  await page.getByRole('main').getByRole('link', { name: /^Sócios/ }).click()
   const lista = page.getByRole('list', { name: 'Lista de sócios' })
 
   // Isolamento: Fábio é da UMP Cabedelo (seed).
@@ -64,7 +64,7 @@ test('secretário da UMP A gerencia sócios e não vê os da UMP B', async ({ pa
 
 test('tesoureiro da UMP B só lê os sócios da própria UMP', async ({ page }) => {
   await entrarComo(page, 'tesoureiro.b@exemplo.test')
-  await page.getByRole('link', { name: /^Sócios/ }).click()
+  await page.getByRole('main').getByRole('link', { name: /^Sócios/ }).click()
   await expect(page.getByRole('list', { name: 'Lista de sócios' })).toContainText('Fábio Fictício Nunes')
   await expect(page.getByText('Ana Fictícia da Silva')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Novo sócio' })).toHaveCount(0)

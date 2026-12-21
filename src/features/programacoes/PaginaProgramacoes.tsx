@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { botao, botaoPrincipal, campo } from '../../components/estilos'
 import { CampoImagem } from '../../components/CampoImagem'
 import { Cartao } from '../../components/Cartao'
 import { hojeISO } from '../../lib/datas'
@@ -25,9 +26,6 @@ import {
   type ProgramacaoValidada,
 } from './programacoes'
 
-const campo = 'mt-1 w-full rounded-md border border-texto/30 px-3 py-2'
-const botao = 'rounded-md border border-texto/30 px-3 py-1.5 text-sm font-semibold hover:bg-fundo disabled:opacity-50'
-const botaoPrincipal = 'rounded-md bg-destaque px-4 py-2 font-semibold text-branco hover:bg-destaque-escuro disabled:opacity-50'
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 const SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 

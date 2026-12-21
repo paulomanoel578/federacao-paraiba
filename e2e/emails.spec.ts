@@ -6,7 +6,7 @@ test.describe.configure({ timeout: 90_000 })
 
 test('admin acompanha a fila de e-mails; secretário não vê a fila', async ({ page }) => {
   await entrarComo(page, 'admin@exemplo.test')
-  await page.getByRole('link', { name: 'E-mails automáticos' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'E-mails automáticos' }).click()
   await expect(page.getByRole('heading', { name: 'E-mails automáticos' })).toBeVisible()
   // A semeadura ativa contas fictícias: os avisos de "acesso liberado" entram na fila (ou já saíram).
   const total = page.locator('dd')

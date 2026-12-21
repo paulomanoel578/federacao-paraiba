@@ -30,7 +30,7 @@ test('tesoureiro define a mensalidade, gera cobranças e dá baixa; a entrada ap
   await garantirExercicioAberto(page)
 
   await page.goto('/app')
-  await page.getByRole('link', { name: /^Contribuições/ }).click()
+  await page.getByRole('main').getByRole('link', { name: /^Contribuições/ }).click()
   await expect(page.getByRole('heading', { name: 'Contribuições', exact: true })).toBeVisible()
 
   const definir = page.getByRole('button', { name: 'Definir' })
@@ -65,7 +65,7 @@ test('tesoureiro define a mensalidade, gera cobranças e dá baixa; a entrada ap
   const competencia = `${hoje.slice(5, 7)}/${hoje.slice(0, 4)}`
   await page.goto('/app/tesouraria')
   await expect(
-    page.getByRole('list', { name: 'Lançamentos' }).getByRole('listitem').filter({ hasText: `Mensalidade ${competencia} - Ana Fictícia da Silva` }).first(),
+    page.getByRole('region', { name: 'Lançamentos' }).getByRole('listitem').filter({ hasText: `Mensalidade ${competencia} - Ana Fictícia da Silva` }).first(),
   ).toContainText('R$ 10,00')
 
   // O sócio vê a própria situação.

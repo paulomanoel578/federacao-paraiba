@@ -1,40 +1,36 @@
-import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
 
+import { CabecalhoPagina } from '../../components/CabecalhoPagina'
 import { Cartao } from '../../components/Cartao'
-import { formatarData, formatarDataHora, formatarDataISO, hojeISO } from '../../lib/datas'
+import { aviso, botao, botaoPrincipal, campo, nota } from '../../components/estilos'
+import { Icone } from '../../components/Icone'
+import { formatarData, formatarDataHora, hojeISO } from '../../lib/datas'
 import { formatarCentavos, reaisParaCentavos } from '../../lib/moeda'
 import { supabase } from '../../lib/supabase'
+import { useTitulo } from '../../lib/titulo'
 import { baixarTexto } from '../socios/csv'
-import { useSocios } from '../socios/socios'
-import { baixarComprovante, enviarComprovante } from './comprovantes'
 import { useEscopos, type Escopo } from './escopos'
+import { FormLancamento } from './FormLancamento'
+import { ItemLancamento } from './ItemLancamento'
 import { montarPacote, planejarPacote } from './pacoteComprovantes'
 import { baixarBytes, csvDeLancamentos, pdfLivroCaixa, type LinhaRelatorio } from './relatorios'
 import {
-  esquemaLancamento,
   mensagemErro,
   MESES,
   resumoPorCategoria,
-  ROTULO_FORMA,
   totais,
   useCategorias,
   useExercicios,
   useLancamentos,
-  type Categoria,
-  type DadosLancamento,
   type Exercicio,
   type Lancamento,
-  type LancamentoValidado,
 } from './tesouraria'
 
-const campo = 'mt-1 w-full rounded-md border border-texto/30 px-3 py-2'
-const botao = 'rounded-md border border-texto/30 px-3 py-1.5 text-sm font-semibold hover:bg-fundo disabled:opacity-50'
-const botaoPrincipal = 'rounded-md bg-destaque px-4 py-2 font-semibold text-branco hover:bg-destaque-escuro disabled:opacity-50'
+const seletor = 'mt-1 rounded-lg border border-texto/25 bg-branco px-3 py-2 text-sm'
 
 export function PaginaTesouraria() {
+  useTitulo('Tesouraria')
   const escopos = useEscopos()
   const [umpEscolhida, setUmpEscolhida] = useState<string | null>(null)
   const escopo = escopos?.find((e) => e.id === umpEscolhida) ?? escopos?.[0] ?? null
@@ -50,47 +46,42 @@ export function PaginaTesouraria() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl">Tesouraria</h1>
-        <div className="flex flex-wrap gap-3">
-          {escopos.length > 1 && (
-            <div>
-              <label htmlFor="ump" className="block text-sm font-semibold">UMP</label>
-              <select
-                id="ump"
-                value={escopo.id}
-                onChange={(e) => {
-                  setUmpEscolhida(e.target.value)
-                  setAnoEscolhido(null)
-                }}
-                className={campo}
-              >
-                {escopos.map((e) => (
-                  <option key={e.id} value={e.id}>{e.nome}</option>
-                ))}
-              </select>
-            </div>
-          )}
-          {exercicios.data && exercicios.data.length > 0 && (
-            <div>
-              <label htmlFor="ano" className="block text-sm font-semibold">Ano</label>
-              <select id="ano" value={exercicio?.ano} onChange={(e) => setAnoEscolhido(Number(e.target.value))} className={campo}>
-                {exercicios.data.map((e) => (
-                  <option key={e.id} value={e.ano}>{e.ano}{e.fechado_em ? ' (fechado)' : ''}</option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
-      </div>
+      <CabecalhoPagina titulo="Tesouraria" icone="tesouraria" descricao={escopo.nome}>
+        {escopos.length > 1 && (
+          <div>
+            <label htmlFor="ump" className="block text-sm font-semibold">UMP</label>
+            <select
+              id="ump"
+              value={escopo.id}
+              onChange={(e) => {
+                setUmpEscolhida(e.target.value)
+                setAnoEscolhido(null)
+              }}
+              className={seletor}
+            >
+              {escopos.map((e) => (
+                <option key={e.id} value={e.id}>{e.nome}</option>
+              ))}
+            </select>
+          </div>
+        )}
+        {exercicios.data && exercicios.data.length > 0 && (
+          <div>
+            <label htmlFor="ano" className="block text-sm font-semibold">Ano</label>
+            <select id="ano" value={exercicio?.ano} onChange={(e) => setAnoEscolhido(Number(e.target.value))} className={seletor}>
+              {exercicios.data.map((e) => (
+                <option key={e.id} value={e.ano}>{e.ano}{e.fechado_em ? ' (fechado)' : ''}</option>
+              ))}
+            </select>
+          </div>
+        )}
+      </CabecalhoPagina>
 
-      {escopo.desativada && (
-        <p className="rounded-md bg-texto/10 px-3 py-2 text-sm">UMP desativada: tesouraria somente para leitura.</p>
-      )}
+      {escopo.desativada && <p className={nota}>UMP desativada: tesouraria somente para leitura.</p>}
       {exercicios.isError && <p role="alert">Não foi possível carregar os exercícios.</p>}
       {exercicios.data?.length === 0 && !escopo.podeLancar && <p>Nenhum exercício aberto ainda.</p>}
       {podeAbrirAtual && <AbrirExercicio umpId={escopo.id} ano={anoAtual} aoAbrir={setAnoEscolhido} />}
-      {exercicio && <Exercicio escopo={escopo} exercicio={exercicio} />}
+      {exercicio && <Exercicio key={`${escopo.id}-${exercicio.ano}`} escopo={escopo} exercicio={exercicio} />}
     </div>
   )
 }
@@ -140,9 +131,8 @@ function Exercicio({ escopo, exercicio }: { escopo: Escopo; exercicio: Exercicio
   const lancamentos = useLancamentos(escopo.id, exercicio.ano)
   const categorias = useCategorias(escopo.id)
   const [novo, setNovo] = useState(false)
-  const [mesRelatorio, setMesRelatorio] = useState<number | 0>(0)
-  const [confirmarFechamento, setConfirmarFechamento] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const [busca, setBusca] = useState('')
   const aberto = !exercicio.fechado_em
   const podeLancar = escopo.podeLancar && aberto
   const atualizar = () =>
@@ -155,6 +145,201 @@ function Exercicio({ escopo, exercicio }: { escopo: Escopo; exercicio: Exercicio
   const t = totais(exercicio.saldo_inicial_centavos, lista)
   const nomeCategoria = new Map((categorias.data ?? []).map((c) => [c.id, c.nome]))
   const estornados = new Set(lista.map((l) => l.estorno_de).filter(Boolean))
+  const semComprovante = lista.filter((l) => l.comprovantes.length === 0 && !l.estorno_de).length
+
+  const termo = busca.trim().toLowerCase()
+  const filtrados = termo
+    ? lista.filter((l) =>
+        [l.codigo, l.descricao, nomeCategoria.get(l.categoria_id) ?? ''].some((x) => x.toLowerCase().includes(termo)),
+      )
+    : lista
+  const porMes = agruparPorMes(filtrados)
+
+  return (
+    <>
+      {!aberto && (
+        <p className={`${nota} flex items-center gap-2`}>
+          <Icone nome="cadeado" className="h-4 w-4 shrink-0" />
+          Exercício de {exercicio.ano} fechado em {formatarData(exercicio.fechado_em!)}. Não aceita novos lançamentos.
+        </p>
+      )}
+      {aberto && exercicio.reaberto_em && (
+        <p className={aviso}>
+          Reaberto pela federação em {formatarData(exercicio.reaberto_em)}: {exercicio.reaberto_motivo}
+        </p>
+      )}
+
+      {/* Resumo: o saldo em destaque */}
+      <section aria-labelledby="resumo" className="overflow-hidden rounded-cartao bg-marinho text-branco shadow-cartao">
+        <div className="p-5 sm:p-6">
+          <h2 id="resumo" className="text-sm font-semibold tracking-wider text-branco/80 uppercase font-sistema">
+            Resumo de {exercicio.ano}
+          </h2>
+          <p className="mt-2 text-sm text-branco/80">Saldo atual</p>
+          <p className="font-sistema text-3xl font-bold tabular-nums sm:text-4xl">{formatarCentavos(t.saldo)}</p>
+        </div>
+        <dl className="grid grid-cols-3 divide-x divide-branco/15 border-t border-branco/15 bg-noite/25 font-sistema">
+          <Valor rotulo="Saldo inicial" valor={t.saldoInicial} />
+          <Valor rotulo="Entradas (+)" valor={t.entradas} />
+          <Valor rotulo="Saídas (−)" valor={t.saidas} />
+        </dl>
+      </section>
+
+      {podeLancar && !novo && (
+        <button type="button" onClick={() => setNovo(true)} className={`${botaoPrincipal} w-full sm:w-auto`}>
+          <Icone nome="mais_item" /> Novo lançamento
+        </button>
+      )}
+      {erro && <p role="alert" className="text-sm text-destaque-escuro">{erro}</p>}
+
+      {novo && categorias.data && (
+        <Cartao className="ring-2 ring-marinho/20">
+          <h2 className="mb-4 text-lg">Novo lançamento</h2>
+          <FormLancamento
+            umpId={escopo.id}
+            ano={exercicio.ano}
+            categorias={categorias.data}
+            aoConcluir={async (msg) => {
+              await atualizar()
+              setNovo(false)
+              setErro(msg ?? null)
+            }}
+            aoCancelar={() => setNovo(false)}
+          />
+        </Cartao>
+      )}
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <section aria-labelledby="titulo-lancamentos" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="titulo-lancamentos" className="text-xl">Lançamentos</h2>
+            {lista.length > 0 && (
+              <div className="w-full sm:w-64">
+                <label htmlFor="busca" className="sr-only">Buscar lançamento</label>
+                <input
+                  id="busca"
+                  type="search"
+                  placeholder="Buscar por código, descrição…"
+                  value={busca}
+                  onChange={(e) => setBusca(e.target.value)}
+                  className="w-full rounded-lg border border-texto/25 bg-branco px-3 py-2 text-sm"
+                />
+              </div>
+            )}
+          </div>
+          {semComprovante > 0 && (
+            <p className={aviso}>
+              {semComprovante === 1 ? '1 lançamento está' : `${semComprovante} lançamentos estão`} sem comprovante.
+            </p>
+          )}
+          {lancamentos.isPending && <p aria-live="polite">Carregando…</p>}
+          {lancamentos.isError && <p role="alert">Não foi possível carregar os lançamentos.</p>}
+          {lancamentos.data?.length === 0 && (
+            <Cartao className="text-center">
+              <p className="font-semibold text-marinho">Nenhum lançamento em {exercicio.ano}.</p>
+              {podeLancar && <p className="mt-1 text-sm">Use “Novo lançamento” para registrar a primeira entrada ou saída.</p>}
+            </Cartao>
+          )}
+          {termo && filtrados.length === 0 && <p>Nenhum lançamento encontrado para “{busca}”.</p>}
+
+          {porMes.map(({ mes, itens }) => {
+            const tm = totais(0, itens)
+            return (
+              <div key={mes} className="rounded-cartao bg-branco shadow-cartao">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-texto/10 px-4 py-3 sm:px-5">
+                  <h3 className="text-base capitalize">{MESES[mes - 1]}</h3>
+                  <p className="font-sistema text-sm tabular-nums text-texto/80">
+                    <span className="text-marinho">+ {formatarCentavos(tm.entradas)}</span>
+                    <span className="mx-2">·</span>
+                    <span className="text-destaque-escuro">− {formatarCentavos(tm.saidas)}</span>
+                  </p>
+                </div>
+                <ul aria-label={`Lançamentos de ${MESES[mes - 1]}`} className="divide-y divide-texto/10 px-4 sm:px-5">
+                  {itens.map((l) => (
+                    <li key={l.id}>
+                      <ItemLancamento
+                        lanc={l}
+                        categoria={nomeCategoria.get(l.categoria_id) ?? ''}
+                        estornado={estornados.has(l.id)}
+                        codigoOriginal={l.estorno_de ? lista.find((o) => o.id === l.estorno_de)?.codigo : undefined}
+                        podeLancar={podeLancar}
+                        podeAnexar={escopo.podeLancar}
+                        aoMudar={atualizar}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+        </section>
+
+        <aside className="space-y-4 lg:sticky lg:top-8">
+          <Relatorios pronto={!!lancamentos.data && !!categorias.data} escopo={escopo} exercicio={exercicio} lista={lista} nomeCategoria={nomeCategoria} estornados={estornados} aoErro={setErro} />
+          {categorias.data && lista.length > 0 && (
+            <Cartao>
+              <h2 className="text-lg">Por categoria</h2>
+              <ul className="mt-3 space-y-2 text-sm">
+                {resumoPorCategoria(lista, categorias.data).map((c) => (
+                  <li key={c.id} className="flex justify-between gap-3">
+                    <span>
+                      <span className={c.tipo === 'entrada' ? 'text-marinho' : 'text-destaque-escuro'} aria-hidden="true">
+                        {c.tipo === 'entrada' ? '+ ' : '− '}
+                      </span>
+                      <span className="sr-only">{c.tipo === 'entrada' ? 'Entrada' : 'Saída'}: </span>
+                      {c.nome}
+                    </span>
+                    <span className="font-sistema tabular-nums">{formatarCentavos(c.total)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Cartao>
+          )}
+          {podeLancar && <FecharAno escopo={escopo} ano={exercicio.ano} aoFechar={atualizar} aoErro={setErro} />}
+        </aside>
+      </div>
+    </>
+  )
+}
+
+/** Meses do mais recente para o mais antigo; dentro do mês, o último lançamento primeiro. */
+function agruparPorMes(lista: readonly Lancamento[]) {
+  const grupos = new Map<number, Lancamento[]>()
+  for (const l of [...lista].reverse()) {
+    const mes = Number(l.data.slice(5, 7))
+    grupos.set(mes, [...(grupos.get(mes) ?? []), l])
+  }
+  return [...grupos.entries()].sort((a, b) => b[0] - a[0]).map(([mes, itens]) => ({ mes, itens }))
+}
+
+function Valor({ rotulo, valor }: { rotulo: string; valor: number }) {
+  return (
+    <div className="px-3 py-3 sm:px-5">
+      <dt className="text-xs text-branco/80">{rotulo}</dt>
+      <dd className="text-sm font-semibold tabular-nums sm:text-base">{formatarCentavos(valor)}</dd>
+    </div>
+  )
+}
+
+function Relatorios({
+  pronto,
+  escopo,
+  exercicio,
+  lista,
+  nomeCategoria,
+  estornados,
+  aoErro,
+}: {
+  pronto: boolean
+  escopo: Escopo
+  exercicio: Exercicio
+  lista: readonly Lancamento[]
+  nomeCategoria: Map<string, string>
+  estornados: Set<string | null>
+  aoErro: (m: string | null) => void
+}) {
+  const [mesRelatorio, setMesRelatorio] = useState<number | 0>(0)
+  const [progressoZip, setProgressoZip] = useState<string | null>(null)
   const linhasRelatorio: LinhaRelatorio[] = lista.map((l) => ({
     codigo: l.codigo,
     data: l.data,
@@ -168,6 +353,7 @@ function Exercicio({ escopo, exercicio }: { escopo: Escopo; exercicio: Exercicio
     comprovantes: l.comprovantes.length,
   }))
   const prefixo = `tesouraria-${escopo.nome.toLowerCase().replace(/\W+/g, '-')}-${exercicio.ano}`
+  const sufixoMes = mesRelatorio ? `-${String(mesRelatorio).padStart(2, '0')}` : ''
 
   async function gerarPdf() {
     const bytes = await pdfLivroCaixa({
@@ -176,16 +362,15 @@ function Exercicio({ escopo, exercicio }: { escopo: Escopo; exercicio: Exercicio
       mes: mesRelatorio || null,
       saldoInicialAno: exercicio.saldo_inicial_centavos,
       linhas: linhasRelatorio,
-      fechado: !aberto,
+      fechado: !!exercicio.fechado_em,
     })
-    baixarBytes(`livro-caixa-${prefixo}${mesRelatorio ? `-${String(mesRelatorio).padStart(2, '0')}` : ''}.pdf`, bytes, 'application/pdf')
+    baixarBytes(`livro-caixa-${prefixo}${sufixoMes}.pdf`, bytes, 'application/pdf')
   }
 
-  const [progressoZip, setProgressoZip] = useState<string | null>(null)
   async function baixarZip() {
-    setErro(null)
+    aoErro(null)
     const plano = planejarPacote(lista, mesRelatorio || null)
-    if (!plano.itens.length) return setErro('Nenhum comprovante anexado no período escolhido.')
+    if (!plano.itens.length) return aoErro('Nenhum comprovante anexado no período escolhido.')
     try {
       const periodo = mesRelatorio ? `${MESES[mesRelatorio - 1]} de ${exercicio.ano}` : `ano de ${exercicio.ano}`
       const { bytes, falhas } = await montarPacote(
@@ -193,400 +378,83 @@ function Exercicio({ escopo, exercicio }: { escopo: Escopo; exercicio: Exercicio
         { ump: escopo.nome, periodo, geradoEm: formatarDataHora(new Date()) },
         (feitos, total) => setProgressoZip(`Baixando comprovantes: ${feitos} de ${total}…`),
       )
-      baixarBytes(`comprovantes-${prefixo}${mesRelatorio ? `-${String(mesRelatorio).padStart(2, '0')}` : ''}.zip`, bytes, 'application/zip')
-      if (falhas) setErro(`${falhas} comprovante(s) não puderam ser baixados; a lista está no LEIA-ME do zip.`)
+      baixarBytes(`comprovantes-${prefixo}${sufixoMes}.zip`, bytes, 'application/zip')
+      if (falhas) aoErro(`${falhas} comprovante(s) não puderam ser baixados; a lista está no LEIA-ME do zip.`)
     } catch (e) {
-      setErro(`Não foi possível gerar o zip: ${(e as Error).message}`)
+      aoErro(`Não foi possível gerar o zip: ${(e as Error).message}`)
     } finally {
       setProgressoZip(null)
     }
   }
 
-  async function fechar() {
-    setErro(null)
-    const { error } = await supabase.rpc('fechar_exercicio', { p_ump: escopo.id, p_ano: exercicio.ano })
-    setConfirmarFechamento(false)
-    if (error) return setErro(mensagemErro(error))
-    await atualizar()
-  }
-
+  const vazio = lista.length === 0
   return (
-    <>
-      {!aberto && (
-        <p className="rounded-md bg-texto/10 px-3 py-2 text-sm">
-          Exercício de {exercicio.ano} fechado em {formatarData(exercicio.fechado_em!)}. Não aceita novos lançamentos.
-        </p>
-      )}
-      {aberto && exercicio.reaberto_em && (
-        <p className="rounded-md bg-destaque-suave px-3 py-2 text-sm">
-          Reaberto pela federação em {formatarData(exercicio.reaberto_em)}: {exercicio.reaberto_motivo}
-        </p>
-      )}
-
-      <Cartao>
-        <h2 className="text-lg">Resumo de {exercicio.ano}</h2>
-        <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Valor rotulo="Saldo inicial" valor={t.saldoInicial} />
-          <Valor rotulo="Entradas (+)" valor={t.entradas} />
-          <Valor rotulo="Saídas (−)" valor={t.saidas} />
-          <Valor rotulo="Saldo atual" valor={t.saldo} destaque />
-        </dl>
-        {categorias.data && lista.length > 0 && (
-          <details className="mt-4">
-            <summary className="cursor-pointer text-sm font-semibold">Por categoria</summary>
-            <ul className="mt-2 space-y-1 text-sm">
-              {resumoPorCategoria(lista, categorias.data).map((c) => (
-                <li key={c.id} className="flex justify-between gap-3">
-                  <span>{c.tipo === 'entrada' ? 'Entrada' : 'Saída'} · {c.nome}</span>
-                  <span className="tabular-nums">{formatarCentavos(c.total)}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </Cartao>
-
-      <div className="flex flex-wrap items-end gap-2">
-        {podeLancar && (
-          <button type="button" onClick={() => setNovo(!novo)} className={botaoPrincipal}>Novo lançamento</button>
-        )}
-        <div>
-          <label htmlFor="mes-relatorio" className="block text-sm font-semibold">Período do relatório</label>
-          <select id="mes-relatorio" value={mesRelatorio} onChange={(e) => setMesRelatorio(Number(e.target.value))} className="mt-1 rounded-md border border-texto/30 px-3 py-1.5 text-sm">
-            <option value={0}>Ano inteiro</option>
-            {MESES.map((m, i) => (
-              <option key={m} value={i + 1}>{m}</option>
-            ))}
-          </select>
-        </div>
-        <button type="button" onClick={gerarPdf} disabled={!lancamentos.data || !categorias.data} className={botao}>Livro caixa (PDF)</button>
-        <button type="button" onClick={baixarZip} disabled={!lista.length || !!progressoZip} className={botao}>
-          Comprovantes (.zip)
+    <Cartao>
+      <h2 className="text-lg">Relatórios</h2>
+      <label htmlFor="mes-relatorio" className="mt-3 block text-sm font-semibold">Período</label>
+      <select id="mes-relatorio" value={mesRelatorio} onChange={(e) => setMesRelatorio(Number(e.target.value))} className={`${seletor} w-full`}>
+        <option value={0}>Ano inteiro</option>
+        {MESES.map((m, i) => (
+          <option key={m} value={i + 1}>{m}</option>
+        ))}
+      </select>
+      <div className="mt-3 grid gap-2">
+        <button type="button" onClick={gerarPdf} disabled={!pronto} className={`${botao} justify-start`}>
+          <Icone nome="documentos" className="h-4 w-4" /> Livro caixa (PDF)
+        </button>
+        <button type="button" onClick={baixarZip} disabled={vazio || !!progressoZip} className={`${botao} justify-start`}>
+          <Icone nome="baixar" className="h-4 w-4" /> Comprovantes (.zip)
         </button>
         <button
           type="button"
-          disabled={!lista.length}
+          disabled={vazio}
           onClick={() => baixarTexto(`${prefixo}.csv`, csvDeLancamentos(linhasRelatorio))}
-          className={botao}
+          className={`${botao} justify-start`}
         >
-          Exportar CSV
+          <Icone nome="percapita" className="h-4 w-4" /> Exportar CSV (ano)
         </button>
-        {podeLancar &&
-          (confirmarFechamento ? (
-            <span className="ml-auto flex flex-wrap items-center gap-2 text-sm">
-              Fechar {exercicio.ano}? Só a federação reabre.
-              <button type="button" onClick={fechar} className="rounded-md px-3 py-1.5 font-semibold text-destaque-escuro hover:bg-destaque-suave">Confirmar fechamento</button>
-              <button type="button" onClick={() => setConfirmarFechamento(false)} className={botao}>Cancelar</button>
-            </span>
-          ) : (
-            <button type="button" onClick={() => setConfirmarFechamento(true)} className={`${botao} ml-auto`}>Fechar o ano</button>
-          ))}
       </div>
-      {progressoZip && <p aria-live="polite" className="text-sm">{progressoZip}</p>}
-      {erro && <p role="alert" className="text-sm text-destaque-escuro">{erro}</p>}
-
-      {novo && categorias.data && (
-        <Cartao>
-          <h2 className="text-lg">Novo lançamento</h2>
-          <FormLancamento
-            umpId={escopo.id}
-            ano={exercicio.ano}
-            categorias={categorias.data}
-            aoConcluir={async (aviso) => {
-              await atualizar()
-              setNovo(false)
-              setErro(aviso ?? null)
-            }}
-            aoCancelar={() => setNovo(false)}
-          />
-        </Cartao>
-      )}
-
-      {lancamentos.isPending && <p aria-live="polite">Carregando…</p>}
-      {lancamentos.isError && <p role="alert">Não foi possível carregar os lançamentos.</p>}
-      {lancamentos.data?.length === 0 && <p>Nenhum lançamento em {exercicio.ano}.</p>}
-      <ul className="space-y-3" aria-label="Lançamentos">
-        {[...lista].reverse().map((l) => (
-          <li key={l.id}>
-            <ItemLancamento
-              lanc={l}
-              categoria={nomeCategoria.get(l.categoria_id) ?? ''}
-              estornado={estornados.has(l.id)}
-              codigoOriginal={l.estorno_de ? lista.find((o) => o.id === l.estorno_de)?.codigo : undefined}
-              podeLancar={podeLancar}
-              podeAnexar={escopo.podeLancar}
-              aoMudar={atualizar}
-            />
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
-
-function Valor({ rotulo, valor, destaque = false }: { rotulo: string; valor: number; destaque?: boolean }) {
-  return (
-    <div>
-      <dt className="text-sm">{rotulo}</dt>
-      <dd className={`tabular-nums ${destaque ? 'text-xl font-bold' : 'text-lg font-semibold'}`}>{formatarCentavos(valor)}</dd>
-    </div>
-  )
-}
-
-function ItemLancamento({
-  lanc: l,
-  categoria,
-  estornado,
-  codigoOriginal,
-  podeLancar,
-  podeAnexar,
-  aoMudar,
-}: {
-  lanc: Lancamento
-  categoria: string
-  estornado: boolean
-  codigoOriginal?: string
-  podeLancar: boolean
-  podeAnexar: boolean
-  aoMudar: () => Promise<unknown>
-}) {
-  const [estornando, setEstornando] = useState(false)
-  const [motivo, setMotivo] = useState('')
-  const [erro, setErro] = useState<string | null>(null)
-  const [ocupado, setOcupado] = useState(false)
-  const comprovantes = [...l.comprovantes].sort((a, b) => a.ordem - b.ordem)
-  const entrada = l.tipo === 'entrada'
-
-  async function estornar() {
-    setErro(null)
-    setOcupado(true)
-    const { error } = await supabase.rpc('estornar_lancamento', { p_lancamento_id: l.id, p_motivo: motivo })
-    setOcupado(false)
-    if (error) return setErro(mensagemErro(error))
-    setEstornando(false)
-    await aoMudar()
-  }
-
-  async function anexar(arquivos: FileList | null) {
-    if (!arquivos?.length) return
-    setErro(null)
-    setOcupado(true)
-    try {
-      let ordem = comprovantes.length
-      for (const a of Array.from(arquivos)) await enviarComprovante(l, ++ordem, a)
-    } catch (e) {
-      setErro((e as Error).message)
-    } finally {
-      setOcupado(false)
-      await aoMudar()
-    }
-  }
-
-  return (
-    <Cartao className={estornado ? 'opacity-75' : ''}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-semibold">
-            <span className="mr-2 rounded bg-texto/10 px-1.5 py-0.5 font-mono text-sm">{l.codigo}</span>
-            {l.descricao}
-          </p>
-          <p className="text-sm">
-            {formatarDataISO(l.data)} · {categoria} · {ROTULO_FORMA[l.forma_pagamento]}
-            {codigoOriginal && ` · estorno do ${codigoOriginal}`}
-            {estornado && ' · estornado'}
-          </p>
-        </div>
-        <p className={`tabular-nums text-lg font-semibold ${entrada ? 'text-marinho' : 'text-destaque-escuro'}`}>
-          <span className="sr-only">{entrada ? 'Entrada' : 'Saída'} de </span>
-          <span aria-hidden="true">{entrada ? '+ ' : '− '}</span>
-          {formatarCentavos(l.valor_centavos)}
-          <span className="ml-1 text-xs font-normal" aria-hidden="true">{entrada ? 'entrada' : 'saída'}</span>
-        </p>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        {comprovantes.length === 0 && l.estorno_de ? null : comprovantes.length === 0 ? (
-          <span className="rounded bg-destaque-suave px-2 py-0.5 font-semibold text-destaque-escuro">Sem comprovante</span>
-        ) : (
-          comprovantes.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => baixarComprovante(c, l.codigo, c.ordem).catch((e: Error) => setErro(e.message))}
-              className={botao}
-            >
-              Baixar {c.path.split('/').pop()}
-            </button>
-          ))
-        )}
-        {podeAnexar && (
-          <label className={`${botao} cursor-pointer`}>
-            Anexar comprovante
-            <input
-              type="file"
-              accept="application/pdf,image/jpeg,image/png"
-              multiple
-              disabled={ocupado}
-              className="sr-only"
-              onChange={(e) => {
-                void anexar(e.target.files)
-                e.target.value = ''
-              }}
-            />
-          </label>
-        )}
-        {podeLancar && !estornado && !l.estorno_de && !estornando && (
-          <button type="button" onClick={() => setEstornando(true)} className={`${botao} ml-auto`}>Estornar</button>
-        )}
-      </div>
-
-      {estornando && (
-        <div className="mt-3 flex flex-wrap items-end gap-2">
-          <div className="grow">
-            <label htmlFor={`motivo-${l.id}`} className="block text-sm font-semibold">Motivo do estorno</label>
-            <input id={`motivo-${l.id}`} value={motivo} onChange={(e) => setMotivo(e.target.value)} className={campo} />
-          </div>
-          <button type="button" onClick={estornar} disabled={ocupado || motivo.trim().length < 3} className={botaoPrincipal}>Confirmar estorno</button>
-          <button type="button" onClick={() => setEstornando(false)} className={botao}>Cancelar</button>
-        </div>
-      )}
-      {ocupado && <p aria-live="polite" className="mt-2 text-sm">Enviando…</p>}
-      {erro && <p role="alert" className="mt-2 text-sm text-destaque-escuro">{erro}</p>}
+      <p className="mt-2 text-xs text-texto/80">O zip traz os comprovantes renomeados e separados por mês.</p>
+      {progressoZip && <p aria-live="polite" className="mt-2 text-sm font-semibold text-marinho">{progressoZip}</p>}
     </Cartao>
   )
 }
 
-function FormLancamento({
-  umpId,
+function FecharAno({
+  escopo,
   ano,
-  categorias,
-  aoConcluir,
-  aoCancelar,
+  aoFechar,
+  aoErro,
 }: {
-  umpId: string
+  escopo: Escopo
   ano: number
-  categorias: Categoria[]
-  aoConcluir: (aviso?: string) => Promise<void>
-  aoCancelar: () => void
+  aoFechar: () => Promise<unknown>
+  aoErro: (m: string | null) => void
 }) {
-  const socios = useSocios(umpId)
-  const [erro, setErro] = useState<string | null>(null)
-  const [arquivos, setArquivos] = useState<FileList | null>(null)
-  const hoje = hojeISO()
-  const {
-    register,
-    handleSubmit,
-    control,
-    setValue,
-    formState: { errors, isSubmitting },
-  } = useForm<DadosLancamento, unknown, LancamentoValidado>({
-    resolver: zodResolver(esquemaLancamento),
-    defaultValues: {
-      tipo: 'entrada',
-      data: hoje.startsWith(String(ano)) ? hoje : `${ano}-12-31`,
-      categoriaId: '',
-      descricao: '',
-      valor: '',
-      formaPagamento: 'pix',
-      socioId: '',
-    },
-  })
-  const tipo = useWatch({ control, name: 'tipo' })
-  const opcoes = categorias.filter((c) => c.tipo === tipo && c.ativa)
-
-  async function salvar(d: LancamentoValidado) {
-    setErro(null)
-    if (!d.data.startsWith(String(ano))) return setErro(`A data precisa ser de ${ano}.`)
-    const { data: lanc, error } = await supabase.rpc('registrar_lancamento', {
-      p_ump: umpId,
-      p_data: d.data,
-      p_tipo: d.tipo,
-      p_categoria_id: d.categoriaId,
-      p_descricao: d.descricao,
-      p_valor_centavos: d.valorCentavos,
-      p_forma_pagamento: d.formaPagamento,
-      ...(d.socioId ? { p_socio_id: d.socioId } : {}),
-    })
-    if (error) return setErro(mensagemErro(error))
-    // O lançamento já está gravado. Se o anexo falhar, fica "sem comprovante" e pode ser anexado depois.
-    try {
-      let ordem = 0
-      for (const a of Array.from(arquivos ?? [])) await enviarComprovante(lanc, ++ordem, a)
-    } catch (e) {
-      return aoConcluir(
-        `Lançamento ${lanc.codigo} registrado, mas o comprovante não foi enviado (${(e as Error).message}). Use "Anexar comprovante" nele.`,
-      )
-    }
-    await aoConcluir()
+  const [confirmar, setConfirmar] = useState(false)
+  async function fechar() {
+    aoErro(null)
+    const { error } = await supabase.rpc('fechar_exercicio', { p_ump: escopo.id, p_ano: ano })
+    setConfirmar(false)
+    if (error) return aoErro(mensagemErro(error))
+    await aoFechar()
   }
-
-  const erroCampo = (m?: string) => m && <p className="mt-1 text-sm text-destaque-escuro">{m}</p>
   return (
-    <form onSubmit={handleSubmit(salvar)} className="mt-4 grid gap-4 sm:grid-cols-2" aria-label="Novo lançamento">
-      <fieldset className="sm:col-span-2">
-        <legend className="text-sm font-semibold">Tipo</legend>
-        <div className="mt-1 flex gap-4">
-          {(['entrada', 'saida'] as const).map((t) => (
-            <label key={t} className="flex items-center gap-2">
-              <input type="radio" value={t} {...register('tipo', { onChange: () => setValue('categoriaId', '') })} />
-              {t === 'entrada' ? 'Entrada (+)' : 'Saída (−)'}
-            </label>
-          ))}
+    <Cartao>
+      <h2 className="text-lg">Encerramento</h2>
+      <p className="mt-1 text-sm">Ao fechar {ano}, ninguém lança mais nada nele. Só a federação reabre.</p>
+      {confirmar ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={fechar} className={`${botao} border-destaque-escuro text-destaque-escuro hover:bg-destaque-suave`}>
+            Confirmar fechamento
+          </button>
+          <button type="button" onClick={() => setConfirmar(false)} className={botao}>Cancelar</button>
         </div>
-      </fieldset>
-      <div>
-        <label htmlFor="l-data" className="block text-sm font-semibold">Data</label>
-        <input id="l-data" type="date" min={`${ano}-01-01`} max={hoje} {...register('data')} className={campo} />
-        {erroCampo(errors.data?.message)}
-      </div>
-      <div>
-        <label htmlFor="l-valor" className="block text-sm font-semibold">Valor (R$)</label>
-        <input id="l-valor" inputMode="decimal" placeholder="0,00" {...register('valor')} className={campo} />
-        {erroCampo(errors.valor?.message)}
-      </div>
-      <div>
-        <label htmlFor="l-categoria" className="block text-sm font-semibold">Categoria</label>
-        <select id="l-categoria" {...register('categoriaId')} className={campo}>
-          <option value="">Escolha…</option>
-          {opcoes.map((c) => (
-            <option key={c.id} value={c.id}>{c.nome}</option>
-          ))}
-        </select>
-        {erroCampo(errors.categoriaId?.message)}
-      </div>
-      <div>
-        <label htmlFor="l-forma" className="block text-sm font-semibold">Forma de pagamento</label>
-        <select id="l-forma" {...register('formaPagamento')} className={campo}>
-          {Object.entries(ROTULO_FORMA).map(([v, r]) => (
-            <option key={v} value={v}>{r}</option>
-          ))}
-        </select>
-      </div>
-      <div className="sm:col-span-2">
-        <label htmlFor="l-descricao" className="block text-sm font-semibold">Descrição</label>
-        <input id="l-descricao" {...register('descricao')} className={campo} autoComplete="off" />
-        {erroCampo(errors.descricao?.message)}
-      </div>
-      <div>
-        <label htmlFor="l-socio" className="block text-sm font-semibold">Sócio (opcional)</label>
-        <select id="l-socio" {...register('socioId')} className={campo}>
-          <option value="">Nenhum</option>
-          {(socios.data ?? [])
-            .filter((s) => s.situacao === 'arrolado')
-            .map((s) => (
-              <option key={s.id} value={s.id}>{s.nome}</option>
-            ))}
-        </select>
-      </div>
-      <div>
-        <label htmlFor="l-arquivos" className="block text-sm font-semibold">Comprovantes (PDF, JPG ou PNG, até 5 MB)</label>
-        <input id="l-arquivos" type="file" accept="application/pdf,image/jpeg,image/png" multiple onChange={(e) => setArquivos(e.target.files)} className="mt-1 w-full text-sm" />
-      </div>
-      {erro && <p role="alert" className="text-sm text-destaque-escuro sm:col-span-2">{erro}</p>}
-      <div className="flex flex-wrap gap-3 sm:col-span-2">
-        <button type="submit" disabled={isSubmitting} className={botaoPrincipal}>Registrar</button>
-        <button type="button" onClick={aoCancelar} className="rounded-md px-4 py-2 font-semibold text-marinho hover:bg-fundo">Cancelar</button>
-      </div>
-    </form>
+      ) : (
+        <button type="button" onClick={() => setConfirmar(true)} className={`${botao} mt-3`}>
+          <Icone nome="cadeado" className="h-4 w-4" /> Fechar o ano
+        </button>
+      )}
+    </Cartao>
   )
 }

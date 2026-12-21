@@ -30,7 +30,7 @@ test('mapa público: marcadores nas cidades certas e Memorial como desativada', 
 test('admin cria UMP com logo, ela aparece no mapa e some ao desativar', async ({ page, browser }) => {
   const nome = `UMP E2E ${Date.now()}`
   await entrarComo(page, 'admin@exemplo.test')
-  await page.getByRole('link', { name: /^UMPs/ }).click()
+  await page.getByRole('main').getByRole('link', { name: /^UMPs/ }).click()
   await page.getByRole('button', { name: 'Nova UMP' }).click()
   const form = page.getByRole('form', { name: 'Nova UMP' })
   await form.getByLabel('Nome', { exact: true }).fill(nome)
@@ -59,7 +59,7 @@ test('admin cria UMP com logo, ela aparece no mapa e some ao desativar', async (
 test('presidente gerencia a diretoria da própria UMP; site mostra só quem consentiu', async ({ page, browser }) => {
   const nome = `Membro E2E ${Date.now()}`
   await entrarComo(page, 'presidente.a@exemplo.test')
-  await page.getByRole('link', { name: /^Diretoria/ }).click()
+  await page.getByRole('main').getByRole('link', { name: /^Diretoria/ }).click()
   // Presidente só edita a própria UMP: não há seletor de escopo.
   await expect(page.getByLabel('De')).toHaveCount(0)
 

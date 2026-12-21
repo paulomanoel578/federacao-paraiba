@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { botao, botaoPrincipal, campo } from '../../components/estilos'
 import { Cartao } from '../../components/Cartao'
 import { baixarArquivo, formatarTamanho, lerTipo, MIME, nomeArquivo, useLinksAssinados, type Extensao } from '../../lib/arquivos'
 import { formatarDataHora } from '../../lib/datas'
@@ -23,9 +24,6 @@ import {
   type TipoEnvio,
 } from './envios'
 
-const campo = 'mt-1 w-full rounded-md border border-texto/30 px-3 py-2'
-const botao = 'rounded-md border border-texto/30 px-3 py-1.5 text-sm font-semibold hover:bg-fundo disabled:opacity-50'
-const botaoPrincipal = 'rounded-md bg-destaque px-4 py-2 font-semibold text-branco hover:bg-destaque-escuro disabled:opacity-50'
 const ACEITOS: readonly Extensao[] = ['pdf', 'jpg', 'png', 'docx', 'xlsx']
 const LIMITE = 10 * 1024 * 1024
 const COR_STATUS: Record<StatusEnvio, string> = {

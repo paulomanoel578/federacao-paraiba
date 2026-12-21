@@ -3,12 +3,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { campo } from '../../components/estilos'
 import { Cartao } from '../../components/Cartao'
 import { supabase } from '../../lib/supabase'
 import { mensagemErro } from '../tesouraria/tesouraria'
 import { esquemaSite, useConfigSite, type DadosSite, type SiteValidado } from './site'
-
-const campo = 'mt-1 w-full rounded-md border border-texto/30 px-3 py-2'
 
 /** Admin: texto "Sobre", e-mail e Instagram do site público. */
 export function EditarSite() {

@@ -1,12 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { botao } from '../../components/estilos'
 import { Cartao } from '../../components/Cartao'
 import { formatarDataHora } from '../../lib/datas'
 import { supabase } from '../../lib/supabase'
 import { mensagemErro } from '../tesouraria/tesouraria'
-
-const botao = 'rounded-md border border-texto/30 px-3 py-1.5 text-sm font-semibold hover:bg-fundo disabled:opacity-50'
 
 const ROTULO_MODELO: Record<string, string> = {
   usuario_pendente: 'Novo usuário pendente',

@@ -1,89 +1,73 @@
 import { Link } from 'react-router'
 
-import { Cartao } from '../../components/Cartao'
+import { menuInterno } from '../../app/navegacaoInterna'
+import { Icone } from '../../components/Icone'
 import { formatarDataISO } from '../../lib/datas'
+import { useTitulo } from '../../lib/titulo'
 import { MinhaSituacao } from '../contribuicoes/MinhaSituacao'
 import { ConfigFaixaEtaria, TotaisSocios } from '../socios/PainelFederacao'
 import { TotaisTesouraria } from '../tesouraria/TotaisTesouraria'
 import { ehPapelFederacao, ROTULO_PAPEL } from './papeis'
 import { usePerfil } from './usePerfil'
-import { useTitulo } from '../../lib/titulo'
 
 export function Painel() {
   useTitulo('Painel')
   const { data: perfil } = usePerfil()
   if (!perfil) return null
-  const editaDiretoria =
-    perfil.ehAdmin || perfil.vinculos.some((v) => v.papel === 'presidente_ump' || v.papel === 'secretario_ump')
-  const veSocios = perfil.vinculos.some((v) =>
-    ['secretario_ump', 'presidente_ump', 'tesoureiro_ump'].includes(v.papel),
-  )
-  const veTesouraria = perfil.vinculos.some((v) => ['presidente_ump', 'tesoureiro_ump'].includes(v.papel))
-  const daFederacao = perfil.vinculos.some((v) => ehPapelFederacao(v.papel))
-  const ehSocio = perfil.vinculos.some((v) => v.papel === 'socio')
-  const atalhos = [
-    ...(perfil.ehAdmin
-      ? [
-          { para: '/app/admin/usuarios', rotulo: 'Usuários e papéis' },
-          { para: '/app/admin/umps', rotulo: 'UMPs' },
-          { para: '/app/admin/emails', rotulo: 'E-mails automáticos' },
-          { para: '/app/admin/site', rotulo: 'Site público' },
-        ]
-      : []),
-    ...(perfil.vinculos.length > 0
-      ? [
-          { para: '/app/programacoes', rotulo: 'Programações' },
-          { para: '/app/documentos', rotulo: 'Documentos e GTSI' },
-        ]
-      : []),
-    ...(veSocios || perfil.vinculos.some((v) => v.papel === 'admin_federacao' || v.papel === 'mesa_federacao')
-      ? [{ para: '/app/envios', rotulo: 'Envios à federação' }]
-      : []),
-    ...(editaDiretoria ? [{ para: '/app/diretoria', rotulo: 'Diretoria' }] : []),
-    ...(veSocios ? [{ para: '/app/socios', rotulo: 'Sócios' }] : []),
-    ...(veTesouraria
-      ? [
-          { para: '/app/tesouraria', rotulo: 'Tesouraria' },
-          { para: '/app/contribuicoes', rotulo: 'Contribuições' },
-        ]
-      : []),
-    ...(veTesouraria || daFederacao ? [{ para: '/app/per-capita', rotulo: 'Per capita' }] : []),
-  ]
+  const papeis = perfil.vinculos.map((v) => v.papel)
+  const grupos = menuInterno({ ehAdmin: perfil.ehAdmin, papeis })
+  const daFederacao = papeis.some(ehPapelFederacao)
+  const ehSocio = papeis.includes('socio')
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl">Olá{perfil.nome ? `, ${perfil.nome.split(' ')[0]}` : ''}</h1>
-
-      <Cartao>
-        <h2 className="text-lg">Seus papéis</h2>
-        <ul className="mt-3 divide-y divide-texto/10">
+    <div className="space-y-8">
+      <section aria-labelledby="ola">
+        <h1 id="ola" className="text-2xl sm:text-3xl">
+          Olá{perfil.nome ? `, ${perfil.nome.split(' ')[0]}` : ''}
+        </h1>
+        <p id="seus-papeis" className="mt-3 text-xs font-semibold tracking-wider text-texto/80 uppercase font-sistema">
+          Seus papéis
+        </p>
+        <ul aria-labelledby="seus-papeis" className="mt-2 flex flex-wrap gap-2">
           {perfil.vinculos.map((v) => (
-            <li key={v.id} className="py-2">
-              <span className="font-semibold">{ROTULO_PAPEL[v.papel]}</span>
+            <li
+              key={v.id}
+              className="rounded-full border border-marinho/15 bg-branco px-3 py-1 text-sm"
+              title={`desde ${formatarDataISO(v.inicio)}${v.fim ? ` até ${formatarDataISO(v.fim)}` : ''}`}
+            >
+              <span className="font-semibold text-marinho">{ROTULO_PAPEL[v.papel]}</span>
               <span className="text-texto/80"> · {v.umps?.nome ?? 'Federação'}</span>
-              <span className="block text-sm text-texto/80">
-                desde {formatarDataISO(v.inicio)}
-                {v.fim ? ` até ${formatarDataISO(v.fim)}` : ''}
-              </span>
             </li>
           ))}
         </ul>
-      </Cartao>
+      </section>
 
-      {atalhos.length > 0 && (
-        <Cartao>
-          <h2 className="text-lg">Gestão</h2>
-          <ul className="mt-2 space-y-2">
-            {atalhos.map((a) => (
-              <li key={a.para}>
-                <Link to={a.para} className="font-semibold">
-                  {a.rotulo} →
+      {grupos.map((g) => (
+        <section key={g.titulo} aria-labelledby={`grupo-${g.titulo}`}>
+          <h2 id={`grupo-${g.titulo}`} className="text-sm font-semibold tracking-wider text-texto/80 uppercase font-sistema">
+            {g.titulo}
+          </h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {g.itens.map((i) => (
+              <li key={i.para}>
+                <Link
+                  to={i.para}
+                  className="group flex h-full items-center gap-4 rounded-cartao bg-branco p-4 text-texto no-underline shadow-cartao ring-1 ring-transparent transition hover:-translate-y-0.5 hover:ring-marinho/20"
+                >
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-marinho/10 text-marinho transition-colors group-hover:bg-marinho group-hover:text-branco">
+                    <Icone nome={i.icone} className="h-6 w-6" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-titulo text-lg font-bold text-marinho">{i.rotulo}</span>
+                    <span className="block text-sm text-texto/80">{i.descricao}</span>
+                  </span>
+                  <Icone nome="seta" className="h-5 w-5 shrink-0 text-texto/40 group-hover:text-marinho" />
                 </Link>
               </li>
             ))}
           </ul>
-        </Cartao>
-      )}
+        </section>
+      ))}
 
       {ehSocio && <MinhaSituacao perfilId={perfil.id} />}
       {daFederacao && <TotaisSocios />}

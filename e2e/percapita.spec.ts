@@ -14,7 +14,7 @@ async function sair(page: Page) {
 
 test('federação define e congela o per capita; a UMP registra o repasse; a federação confirma', async ({ page }) => {
   await entrarComo(page, 'tesoureiro.fed@exemplo.test')
-  await page.getByRole('link', { name: /^Per capita/ }).click()
+  await page.getByRole('main').getByRole('link', { name: /^Per capita/ }).click()
   const cartao = page.locator('div').filter({ has: page.getByRole('heading', { name: /federação$/ }) }).last()
   await expect(cartao).toBeVisible()
 
@@ -43,7 +43,7 @@ test('federação define e congela o per capita; a UMP registra o repasse; a fed
   await page.getByRole('button', { name: 'Confirmar repasse' }).click()
   await expect(page.getByText('Registrado pela UMP')).toBeVisible()
   await page.goto('/app/tesouraria')
-  await expect(page.getByRole('list', { name: 'Lançamentos' }).getByText(/Per capita \d{4} à federação \(3 sócios\)/)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Lançamentos' }).getByText(/Per capita \d{4} à federação \(3 sócios\)/)).toBeVisible()
 
   // Federação confirma o recebimento.
   await sair(page)

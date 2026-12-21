@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { campo } from '../../components/estilos'
 import { Cartao } from '../../components/Cartao'
 import { CampoImagem } from '../../components/CampoImagem'
 import { enviarImagemPublica, removerImagemPublica, urlPublica } from '../../lib/armazenamento'
@@ -11,8 +12,6 @@ import { supabase } from '../../lib/supabase'
 import { usePerfil } from '../auth/usePerfil'
 import { MUNICIPIOS } from '../mapa/municipios'
 import { esquemaUmp, paraLinhaUmp, useUmps, type DadosUmp, type Ump } from './umps'
-
-const campo = 'mt-1 w-full rounded-md border border-texto/30 px-3 py-2'
 
 export function AdminUmps() {
   const { data: eu } = usePerfil()

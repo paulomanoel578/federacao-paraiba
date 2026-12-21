@@ -33,7 +33,7 @@ test('secretário cria programações; a interna não aparece sem login nem para
   const publica = `Culto aberto E2E ${sufixo}`
 
   await entrarComo(page, 'secretario.a@exemplo.test')
-  await page.getByRole('link', { name: /^Programações/ }).click()
+  await page.getByRole('main').getByRole('link', { name: /^Programações/ }).click()
   await expect(page.getByRole('heading', { name: 'Programações', exact: true })).toBeVisible()
   await criar(page, interna, 'Interna')
   await criar(page, publica, 'Pública (site)', true)

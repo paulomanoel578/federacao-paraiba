@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
+import { campo } from '../../components/estilos'
 import { Cartao } from '../../components/Cartao'
 import { CampoImagem } from '../../components/CampoImagem'
 import { enviarImagemPublica, removerImagemPublica, urlPublica } from '../../lib/armazenamento'
@@ -21,7 +22,6 @@ import {
   type MembroValidado,
 } from './diretoria'
 
-const campo = 'mt-1 w-full rounded-md border border-texto/30 px-3 py-2'
 // Sugestão de início de gestão: 1º de janeiro do ano corrente.
 const inicioPadrao = `${hojeISO().slice(0, 4)}-01-01`
 

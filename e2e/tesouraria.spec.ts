@@ -13,7 +13,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 test('tesoureiro lança, anexa, baixa com o código, estorna, fecha; admin reabre', async ({ page }) => {
   const sufixo = Date.now()
   await entrarComo(page, 'tesoureiro.a@exemplo.test')
-  await page.getByRole('link', { name: /^Tesouraria/ }).click()
+  await page.getByRole('main').getByRole('link', { name: /^Tesouraria/ }).click()
   await expect(page.getByRole('heading', { name: 'Tesouraria', exact: true })).toBeVisible()
 
   // Abre o exercício do ano, se ainda não foi aberto.
@@ -36,7 +36,7 @@ test('tesoureiro lança, anexa, baixa com o código, estorna, fecha; admin reabr
   await form.getByLabel(/^Comprovantes/).setInputFiles({ name: 'recibo-qualquer-nome.pdf', mimeType: 'application/pdf', buffer: PDF })
   await form.getByRole('button', { name: 'Registrar' }).click()
 
-  const lista = page.getByRole('list', { name: 'Lançamentos' })
+  const lista = page.getByRole('region', { name: 'Lançamentos' })
   const item = lista.getByRole('listitem').filter({ hasText: descricao })
   await expect(item).toContainText('R$ 25,50')
   const codigo = (await item.locator('.font-mono').innerText()).trim()
@@ -95,7 +95,7 @@ test('tesoureiro lança, anexa, baixa com o código, estorna, fecha; admin reabr
 
 test('tesoureiro da UMP B não vê a tesouraria da UMP A', async ({ page }) => {
   await entrarComo(page, 'tesoureiro.b@exemplo.test')
-  await page.getByRole('link', { name: /^Tesouraria/ }).click()
+  await page.getByRole('main').getByRole('link', { name: /^Tesouraria/ }).click()
   await expect(page.getByRole('heading', { name: 'Tesouraria', exact: true })).toBeVisible()
   await expect(page.getByText(/Oferta (E2E|fictícia)/)).toHaveCount(0)
   await expect(page.getByLabel('UMP', { exact: true })).toHaveCount(0)

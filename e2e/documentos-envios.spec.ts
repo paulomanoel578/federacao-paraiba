@@ -21,7 +21,7 @@ test('admin publica o GTSI e um documento interno; Downloads mostra só o públi
   const interno = `Modelo interno E2E ${sufixo}`
 
   await entrarComo(page, 'admin@exemplo.test')
-  await page.getByRole('link', { name: 'Documentos e GTSI' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Documentos e GTSI' }).click()
 
   await page.getByRole('button', { name: 'Novo documento' }).click()
   const form = page.getByRole('form', { name: 'Documento' })
@@ -53,7 +53,7 @@ test('UMP envia, a federação devolve, a UMP reenvia e outra UMP não vê', asy
   const titulo = `Relatório E2E ${Date.now()}`
 
   await entrarComo(page, 'secretario.a@exemplo.test')
-  await page.getByRole('link', { name: 'Envios à federação' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Envios à federação' }).click()
   await page.getByRole('button', { name: 'Novo envio' }).click()
   const form = page.getByRole('form', { name: 'Envio' })
   await form.getByLabel('Título').fill(titulo)

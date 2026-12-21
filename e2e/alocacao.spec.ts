@@ -20,7 +20,7 @@ test('novo usuário aceita o termo, espera, é alocado pelo admin e entra', asyn
   const admin = await (await browser.newContext()).newPage()
   await entrarPorEmail(admin, 'admin@exemplo.test')
   await aceitarTermoSeAparecer(admin)
-  await admin.getByRole('link', { name: /Usuários e papéis/ }).click()
+  await admin.getByRole('main').getByRole('link', { name: /Usuários e papéis/ }).click()
   const cartao = admin.getByRole('listitem').filter({ hasText: email })
   await cartao.getByLabel('Papel', { exact: true }).selectOption('secretario_ump')
   await cartao.getByLabel('UMP', { exact: true }).selectOption({ label: 'UMP Mandacaru (João Pessoa)' })

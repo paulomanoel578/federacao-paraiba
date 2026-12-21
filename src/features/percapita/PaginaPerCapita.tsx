@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
+import { botao, botaoPrincipal, campo } from '../../components/estilos'
 import { Cartao } from '../../components/Cartao'
 import { formatarData, formatarDataISO, hojeISO } from '../../lib/datas'
 import { formatarCentavos } from '../../lib/moeda'
@@ -25,10 +26,6 @@ import {
   type PerCapitaValidado,
   type Repasse,
 } from './percapita'
-
-const campo = 'mt-1 w-full rounded-md border border-texto/30 px-3 py-2'
-const botao = 'rounded-md border border-texto/30 px-3 py-1.5 text-sm font-semibold hover:bg-fundo disabled:opacity-50'
-const botaoPrincipal = 'rounded-md bg-destaque px-4 py-2 font-semibold text-branco hover:bg-destaque-escuro disabled:opacity-50'
 
 export function PaginaPerCapita() {
   const { data: eu } = usePerfil()

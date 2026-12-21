@@ -1,4 +1,7 @@
+import { readFile } from 'node:fs/promises'
+
 import { expect, test } from '@playwright/test'
+import { strFromU8, unzipSync } from 'fflate'
 
 import { entrarComo } from './auxiliares.ts'
 
@@ -47,6 +50,19 @@ test('tesoureiro lança, anexa, baixa com o código, estorna, fecha; admin reabr
   // Segundo anexo depois: imagem comprimida para JPEG, nome com sufixo.
   await item.getByLabel('Anexar comprovante').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: PNG })
   await expect(item.getByRole('button', { name: `Baixar ${codigo}-2.jpg` })).toBeVisible()
+
+  // Zip com todos os comprovantes do ano, renomeados e separados por mês, mais o LEIA-ME.
+  const downloadZip = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Comprovantes (.zip)' }).click()
+  const zip = await downloadZip
+  expect(zip.suggestedFilename()).toMatch(/^comprovantes-tesouraria-.*-\d{4}\.zip$/)
+  const conteudo = unzipSync(new Uint8Array(await readFile((await zip.path())!)))
+  const nomes = Object.keys(conteudo)
+  const esperado = (sufixoArquivo: string) =>
+    nomes.some((n) => n.includes(`/${sufixoArquivo} - `) && n.includes(`Entrada - ${descricao} - R$ 25,50`))
+  expect(esperado(codigo)).toBe(true)
+  expect(nomes.some((n) => n.includes(`/${codigo}-2 - `) && n.endsWith('.jpg'))).toBe(true)
+  expect(strFromU8(conteudo['LEIA-ME.txt'])).toContain('Comprovantes da tesouraria')
 
   // Estorno com motivo: gera novo lançamento e marca o original.
   await item.getByRole('button', { name: 'Estornar' }).click()

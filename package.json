@@ -30,6 +30,7 @@
     "@hookform/resolvers": "^7.0.18",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
+    "fflate": "^0.8.4",
     "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

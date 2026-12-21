@@ -4,13 +4,14 @@ import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
 import { Cartao } from '../../components/Cartao'
-import { formatarData, formatarDataISO, hojeISO } from '../../lib/datas'
+import { formatarData, formatarDataHora, formatarDataISO, hojeISO } from '../../lib/datas'
 import { formatarCentavos, reaisParaCentavos } from '../../lib/moeda'
 import { supabase } from '../../lib/supabase'
 import { baixarTexto } from '../socios/csv'
 import { useSocios } from '../socios/socios'
 import { baixarComprovante, enviarComprovante } from './comprovantes'
 import { useEscopos, type Escopo } from './escopos'
+import { montarPacote, planejarPacote } from './pacoteComprovantes'
 import { baixarBytes, csvDeLancamentos, pdfLivroCaixa, type LinhaRelatorio } from './relatorios'
 import {
   esquemaLancamento,
@@ -180,6 +181,27 @@ function Exercicio({ escopo, exercicio }: { escopo: Escopo; exercicio: Exercicio
     baixarBytes(`livro-caixa-${prefixo}${mesRelatorio ? `-${String(mesRelatorio).padStart(2, '0')}` : ''}.pdf`, bytes, 'application/pdf')
   }
 
+  const [progressoZip, setProgressoZip] = useState<string | null>(null)
+  async function baixarZip() {
+    setErro(null)
+    const plano = planejarPacote(lista, mesRelatorio || null)
+    if (!plano.itens.length) return setErro('Nenhum comprovante anexado no período escolhido.')
+    try {
+      const periodo = mesRelatorio ? `${MESES[mesRelatorio - 1]} de ${exercicio.ano}` : `ano de ${exercicio.ano}`
+      const { bytes, falhas } = await montarPacote(
+        plano,
+        { ump: escopo.nome, periodo, geradoEm: formatarDataHora(new Date()) },
+        (feitos, total) => setProgressoZip(`Baixando comprovantes: ${feitos} de ${total}…`),
+      )
+      baixarBytes(`comprovantes-${prefixo}${mesRelatorio ? `-${String(mesRelatorio).padStart(2, '0')}` : ''}.zip`, bytes, 'application/zip')
+      if (falhas) setErro(`${falhas} comprovante(s) não puderam ser baixados; a lista está no LEIA-ME do zip.`)
+    } catch (e) {
+      setErro(`Não foi possível gerar o zip: ${(e as Error).message}`)
+    } finally {
+      setProgressoZip(null)
+    }
+  }
+
   async function fechar() {
     setErro(null)
     const { error } = await supabase.rpc('fechar_exercicio', { p_ump: escopo.id, p_ano: exercicio.ano })
@@ -238,6 +260,9 @@ function Exercicio({ escopo, exercicio }: { escopo: Escopo; exercicio: Exercicio
           </select>
         </div>
         <button type="button" onClick={gerarPdf} disabled={!lancamentos.data || !categorias.data} className={botao}>Livro caixa (PDF)</button>
+        <button type="button" onClick={baixarZip} disabled={!lista.length || !!progressoZip} className={botao}>
+          Comprovantes (.zip)
+        </button>
         <button
           type="button"
           disabled={!lista.length}
@@ -257,6 +282,7 @@ function Exercicio({ escopo, exercicio }: { escopo: Escopo; exercicio: Exercicio
             <button type="button" onClick={() => setConfirmarFechamento(true)} className={`${botao} ml-auto`}>Fechar o ano</button>
           ))}
       </div>
+      {progressoZip && <p aria-live="polite" className="text-sm">{progressoZip}</p>}
       {erro && <p role="alert" className="text-sm text-destaque-escuro">{erro}</p>}
 
       {novo && categorias.data && (

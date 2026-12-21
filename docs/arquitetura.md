@@ -80,7 +80,9 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
 - Frontend usa a chave **publicável**; a chave secreta só existe em scripts locais e no servidor.
 - Ordem das telas internas: login → recusado → termo de privacidade → espera (pendente) → painel.
 - Federação enxerga **totais** das UMPs (sócios ativos, per capita, envios) por views ou funções agregadas. **Não** lê nomes de sócios nem lançamentos (confirmado em 14/12/2026).
-- Somente `admin_federacao` cria e edita vínculos. Ninguém altera o próprio papel.
+- Somente `admin_federacao` cria e edita vínculos, inclusive os próprios (decidido em 19/12/2026; fica na auditoria).
+  Ninguém cria, edita ou encerra o **próprio papel de administrador**. Consequência aceita: um admin pode se dar um
+  cargo de UMP e passar a ver os dados dela.
 - Sócios (Fase 3): o secretário gerencia; presidente e tesoureiro da UMP só leem; o sócio lê o próprio cadastro.
   O cliente não grava `perfil_id` (grant por coluna). Sócio não muda de UMP. Não se apaga sócio: sai por
   desligamento; exclusão só corrige cadastro feito por engano no mesmo dia. Duplicidade (nome + nascimento) é recusada.

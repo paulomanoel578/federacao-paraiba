@@ -141,12 +141,12 @@ select is((select status::text from public.perfis where id = 'a3000000-0000-4000
 select ok(exists(select 1 from public.auditoria where tabela = 'vinculos' and acao = 'insert'
   and criado_por = 'a0000000-0000-4000-8000-000000000000'), 'auditoria registra quem alocou');
 select throws_ok($$ select public.alocar_usuario('a3000000-0000-4000-8000-000000000000', 'secretario_ump', 'aaaaaaaa-0000-4000-8000-00000000000a') $$, '23505', null, 'não duplica vínculo no mesmo período');
-select throws_ok($$ select public.alocar_usuario('a0000000-0000-4000-8000-000000000000', 'mesa_federacao', null) $$,
-  '42501', null, 'admin não altera o próprio papel');
+select throws_ok($$ select public.alocar_usuario('a0000000-0000-4000-8000-000000000000', 'admin_federacao', null) $$,
+  '42501', null, 'admin não altera o próprio papel de administrador');
 select throws_ok($$ select public.alocar_usuario('a3000000-0000-4000-8000-000000000000', 'socio', 'dddddddd-0000-4000-8000-00000000000d') $$, '22023', null, 'não aloca em UMP desativada');
 select lives_ok($$ select public.recusar_usuario('a2000000-0000-4000-8000-000000000000') $$, 'admin bloqueia usuário');
 select throws_ok($$ select public.encerrar_vinculo((select id from public.vinculos
-  where perfil_id = 'a0000000-0000-4000-8000-000000000000' limit 1)) $$, '42501', null, 'admin não encerra o próprio vínculo');
+  where perfil_id = 'a0000000-0000-4000-8000-000000000000' limit 1)) $$, '42501', null, 'admin não encerra o próprio vínculo de administrador');
 reset role;
 
 -- O bloqueado perde o acesso imediatamente.

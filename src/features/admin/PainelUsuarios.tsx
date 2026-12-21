@@ -8,7 +8,9 @@ import { formatarData, formatarDataISO, hojeISO } from '../../lib/datas'
 import { supabase } from '../../lib/supabase'
 import { ehPapelFederacao, PAPEIS, ROTULO_PAPEL } from '../auth/papeis'
 import { usePerfil } from '../auth/usePerfil'
-import { esquemaAlocacao, paraRpc, paraRpcEdicao, type DadosAlocacao } from './esquemaAlocacao'
+import { AvisoPendencias } from './AvisoPendencias'
+import { esquemaAlocacao, filtrarPessoas, paraRpc, paraRpcEdicao, type DadosAlocacao } from './esquemaAlocacao'
+import { semPapel } from './pendencias'
 
 function useDadosAdmin() {
   return useQuery({
@@ -20,7 +22,7 @@ function useDadosAdmin() {
         supabase.from('umps').select('id, nome, cidade').eq('status', 'ativa').order('nome'),
         supabase
           .from('vinculos')
-          .select('id, papel, ump_id, inicio, fim, encerrado_em, perfil_id, umps(nome, cidade), perfis!vinculos_perfil_id_fkey(nome, email)')
+          .select('id, papel, ump_id, inicio, fim, encerrado_em, perfil_id, umps(nome, cidade)')
           .is('encerrado_em', null)
           .order('criado_em', { ascending: false }),
       ])
@@ -55,8 +57,14 @@ export function PainelUsuarios() {
   const { data: eu } = usePerfil()
   const dados = useDadosAdmin()
   const queryClient = useQueryClient()
-  const [editando, setEditando] = useState<string | null>(null)
-  const atualizar = () => queryClient.invalidateQueries({ queryKey: ['admin'] })
+  const [busca, setBusca] = useState('')
+  const [soSemPapel, setSoSemPapel] = useState(false)
+  // O perfil também: o administrador pode ter mudado os próprios papéis.
+  const atualizar = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['admin'] }),
+      queryClient.invalidateQueries({ queryKey: ['perfil'] }),
+    ])
 
   const recusar = useMutation({
     mutationFn: async (perfil: string) => {
@@ -79,19 +87,28 @@ export function PainelUsuarios() {
   if (dados.isError) return <p role="alert">Não foi possível carregar: {mensagemErro(dados.error)}</p>
 
   const { pendentes, ativos, umps, vinculos } = dados.data
-  const hoje = hojeISO()
+  const pessoasSemPapel = semPapel(ativos, vinculos, hojeISO())
+  const encontradas = filtrarPessoas(soSemPapel ? pessoasSemPapel : ativos, busca)
   const erroAcao = recusar.error ?? encerrar.error
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl">Usuários e papéis</h1>
+      <AvisoPendencias aguardando={pendentes.length} semPapel={pessoasSemPapel.length}>
+        {pendentes.length > 0 && (
+          <a href="#aguardando" className={`${BOTAO} no-underline`}>Ver quem aguarda</a>
+        )}
+        {pessoasSemPapel.length > 0 && !soSemPapel && (
+          <button type="button" onClick={() => setSoSemPapel(true)} className={BOTAO}>Mostrar quem está sem papel</button>
+        )}
+      </AvisoPendencias>
       {erroAcao && (
         <p role="alert" className="rounded-md bg-destaque-suave px-3 py-2 text-sm">
           {mensagemErro(erroAcao)}
         </p>
       )}
 
-      <Cartao>
+      <Cartao id="aguardando" className="scroll-mt-20">
         <h2 className="text-lg">Aguardando liberação ({pendentes.length})</h2>
         {pendentes.length === 0 && <p className="mt-2 text-texto/80">Ninguém aguardando.</p>}
         <ul className="mt-3 space-y-4">
@@ -100,7 +117,7 @@ export function PainelUsuarios() {
               <p className="font-semibold">{p.nome || '(sem nome)'}</p>
               <p className="text-sm text-texto/80">{p.email}</p>
               <p className="text-xs text-texto/80">Entrou em {formatarData(p.criado_em)}</p>
-              <FormAlocacao idBase={p.id} umps={umps} gravar={(d) => alocar(p.id, d)} aoConcluir={atualizar} />
+              <FormAlocacao idBase={p.id} umps={umps} gravar={(d) => alocar(p.id, d)} aoConcluir={async () => void (await atualizar())} />
               <button
                 type="button"
                 onClick={() => recusar.mutate(p.id)}
@@ -114,58 +131,34 @@ export function PainelUsuarios() {
         </ul>
       </Cartao>
 
-      <AdicionarPapel pessoas={ativos.filter((p) => p.id !== eu?.id)} umps={umps} aoConcluir={atualizar} />
-
       <Cartao>
-        <h2 className="text-lg">Vínculos vigentes ({vinculos.length})</h2>
-        <ul className="mt-3 divide-y divide-texto/10">
-          {vinculos.map((v) => (
-            <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <div>
-                <p className="font-semibold">{v.perfis?.nome || v.perfis?.email}</p>
-                <p className="text-sm">
-                  {ROTULO_PAPEL[v.papel]} · {v.umps?.nome ?? 'Federação'} ·{' '}
-                  {v.inicio > hoje ? 'começa em' : 'desde'} {formatarDataISO(v.inicio)}
-                  {v.fim ? ` até ${formatarDataISO(v.fim)}` : ''}
-                </p>
-              </div>
-              {v.perfil_id !== eu?.id && editando !== v.id && (
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditando(v.id)}
-                    className="rounded-md border border-texto/30 px-3 py-1.5 text-sm font-semibold hover:bg-fundo"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => encerrar.mutate(v.id)}
-                    disabled={encerrar.isPending}
-                    className="rounded-md border border-texto/30 px-3 py-1.5 text-sm font-semibold hover:bg-fundo"
-                  >
-                    Encerrar
-                  </button>
-                </div>
-              )}
-              {editando === v.id && (
-                <div className="w-full">
-                  <FormAlocacao
-                    idBase={v.id}
-                    umps={comUmpAtual(umps, v)}
-                    inicial={{ papel: v.papel, umpId: v.ump_id ?? '', inicio: v.inicio, fim: v.fim ?? '' }}
-                    titulo="Editar papel"
-                    rotuloEnviar="Salvar"
-                    gravar={(d) => editar(v.id, d)}
-                    aoConcluir={async () => {
-                      await atualizar()
-                      setEditando(null)
-                    }}
-                    aoCancelar={() => setEditando(null)}
-                  />
-                </div>
-              )}
-            </li>
+        <h2 className="text-lg">Pessoas ({ativos.length})</h2>
+        <p className="mt-1 text-sm text-texto/80">Uma pessoa pode ter vários papéis, na UMP e na federação.</p>
+        <label htmlFor="buscar-pessoa" className="mt-3 block text-sm font-semibold">Buscar por nome ou e-mail</label>
+        <input
+          id="buscar-pessoa"
+          type="search"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          className="mt-1 w-full rounded-md border border-texto/30 px-3 py-2"
+        />
+        <label className="mt-3 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={soSemPapel} onChange={(e) => setSoSemPapel(e.target.checked)} />
+          Só quem está sem papel ({pessoasSemPapel.length})
+        </label>
+        {encontradas.length === 0 && <p className="mt-3 text-texto/80">Ninguém encontrado.</p>}
+        <ul className="mt-3 space-y-4">
+          {encontradas.map((p) => (
+            <CartaoPessoa
+              key={p.id}
+              pessoa={p}
+              vinculos={vinculos.filter((v) => v.perfil_id === p.id)}
+              souEu={p.id === eu?.id}
+              umps={umps}
+              encerrando={encerrar.isPending}
+              aoEncerrar={(id) => encerrar.mutate(id)}
+              aoConcluir={atualizar}
+            />
           ))}
         </ul>
       </Cartao>
@@ -181,48 +174,116 @@ function comUmpAtual(umps: Ump[], v: { ump_id: string | null; umps: { nome: stri
   return [...umps, { id: v.ump_id, ...v.umps }]
 }
 
-type PropsAdicionar = {
-  pessoas: { id: string; nome: string; email: string }[]
+type Vinculo = NonNullable<ReturnType<typeof useDadosAdmin>['data']>['vinculos'][number]
+
+const BOTAO = 'rounded-md border border-texto/30 px-3 py-1.5 text-sm font-semibold hover:bg-fundo'
+
+type PropsPessoa = {
+  pessoa: { id: string; nome: string; email: string }
+  vinculos: Vinculo[]
+  souEu: boolean
   umps: Ump[]
-  aoConcluir: () => void
+  encerrando: boolean
+  aoEncerrar: (vinculoId: string) => void
+  aoConcluir: () => Promise<unknown>
 }
 
-function AdicionarPapel({ pessoas, umps, aoConcluir }: PropsAdicionar) {
-  const [pessoaId, setPessoaId] = useState('')
+function CartaoPessoa({ pessoa, vinculos, souEu, umps, encerrando, aoEncerrar, aoConcluir }: PropsPessoa) {
+  /** Id do vínculo em edição, 'novo' para adicionar, ou nulo. */
+  const [aberto, setAberto] = useState<string | null>(null)
+  const hoje = hojeISO()
+  const concluir = async () => {
+    await aoConcluir()
+    setAberto(null)
+  }
   return (
-    <Cartao>
-      <h2 className="text-lg">Adicionar papel</h2>
-      <p className="mt-1 text-sm text-texto/80">Para quem já foi liberado, tenha ou não um papel hoje.</p>
-      <label htmlFor="adicionar-pessoa" className="mt-3 block text-sm font-semibold">Pessoa</label>
-      <select
-        id="adicionar-pessoa"
-        value={pessoaId}
-        onChange={(e) => setPessoaId(e.target.value)}
-        className="mt-1 w-full rounded-md border border-texto/30 px-3 py-2"
-      >
-        <option value="">Escolha…</option>
-        {pessoas.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.nome ? `${p.nome} (${p.email})` : p.email}
-          </option>
-        ))}
-      </select>
-      {pessoaId && (
+    <li className="rounded-cartao border border-texto/10 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <p className="font-semibold">
+            {pessoa.nome || '(sem nome)'}
+            {souEu && ' (você)'}
+          </p>
+          <p className="text-sm break-all text-texto/80">{pessoa.email}</p>
+        </div>
+        {aberto !== 'novo' && (
+          <button type="button" onClick={() => setAberto('novo')} className={BOTAO}>
+            Adicionar papel
+          </button>
+        )}
+      </div>
+      {aberto === 'novo' && (
         <FormAlocacao
-          key={pessoaId}
-          idBase={`adicionar-${pessoaId}`}
+          idBase={`novo-${pessoa.id}`}
           umps={umps}
           titulo="Adicionar papel"
           rotuloEnviar="Adicionar"
-          gravar={(d) => alocar(pessoaId, d)}
-          aoConcluir={() => {
-            setPessoaId('')
-            aoConcluir()
-          }}
-          aoCancelar={() => setPessoaId('')}
+          gravar={(d) => alocar(pessoa.id, d)}
+          aoConcluir={concluir}
+          aoCancelar={() => setAberto(null)}
         />
       )}
-    </Cartao>
+      {vinculos.length === 0 && (
+        <p className="mt-2 inline-block rounded-full bg-destaque-suave px-2.5 py-0.5 text-xs font-semibold text-destaque-escuro">
+          Sem papel no momento: use “Adicionar papel”
+        </p>
+      )}
+      <ul className="mt-2 divide-y divide-texto/10" aria-label={`Papéis de ${pessoa.nome || pessoa.email}`}>
+        {vinculos.map((v) => (
+          <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <p className="text-sm">
+              {ROTULO_PAPEL[v.papel]} · {v.umps?.nome ?? 'Federação'} ·{' '}
+              {v.inicio > hoje ? 'começa em' : 'desde'} {formatarDataISO(v.inicio)}
+              {v.fim ? ` até ${formatarDataISO(v.fim)}` : ''}
+            </p>
+            {souEu && v.papel === 'admin_federacao' && (
+              <p className="text-xs text-texto/80">Só outro administrador altera este papel.</p>
+            )}
+            {!(souEu && v.papel === 'admin_federacao') && aberto !== v.id && (
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAberto(v.id)}
+                  aria-label={`Editar ${ROTULO_PAPEL[v.papel]}`}
+                  className={BOTAO}
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => aoEncerrar(v.id)}
+                  disabled={encerrando}
+                  aria-label={`Encerrar ${ROTULO_PAPEL[v.papel]}`}
+                  className={BOTAO}
+                >
+                  Encerrar
+                </button>
+              </div>
+            )}
+            {aberto === v.id && (
+              <div className="w-full">
+                <FormAlocacao
+                  idBase={v.id}
+                  umps={comUmpAtual(umps, v)}
+                  inicial={{
+                    papel: v.papel,
+                    umpId: v.ump_id ?? '',
+                    inicio: v.inicio,
+                    fim: v.fim ?? '',
+                    tambemSocio: false,
+                  }}
+                  titulo="Editar papel"
+                  rotuloEnviar="Salvar"
+                  gravar={(d) => editar(v.id, d)}
+                  aoConcluir={concluir}
+                  aoCancelar={() => setAberto(null)}
+                />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </li>
   )
 }
 
@@ -256,9 +317,10 @@ function FormAlocacao({
     formState: { errors, isSubmitting },
   } = useForm<DadosAlocacao>({
     resolver: zodResolver(esquemaAlocacao),
-    defaultValues: inicial ?? { papel: 'socio', umpId: '', inicio: hojeISO(), fim: '' },
+    defaultValues: inicial ?? { papel: 'socio', umpId: '', inicio: hojeISO(), fim: '', tambemSocio: true },
   })
   const papel = useWatch({ control, name: 'papel' })
+  const podeSerSocio = !inicial && !ehPapelFederacao(papel) && papel !== 'socio'
   const id = (campo: string) => `${campo}-${idBase}`
 
   async function enviar(d: DadosAlocacao) {
@@ -304,6 +366,12 @@ function FormAlocacao({
         <input id={id('fim')} type="date" {...register('fim')} className="mt-1 w-full rounded-md border border-texto/30 px-3 py-2" />
         {errors.fim && <p className="mt-1 text-sm text-destaque-escuro">{errors.fim.message}</p>}
       </div>
+      {podeSerSocio && (
+        <label className="flex items-start gap-2 text-sm sm:col-span-2">
+          <input type="checkbox" {...register('tambemSocio')} className="mt-1" />
+          Também é sócio desta UMP (continua valendo quando o cargo terminar)
+        </label>
+      )}
       {erro && (
         <p role="alert" className="text-sm text-destaque-escuro sm:col-span-2">
           {erro}

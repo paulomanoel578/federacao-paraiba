@@ -10,11 +10,19 @@ ninguém fique trancado do lado de fora.
    papéis de UMP), o **início** e, se souber, o **fim da gestão**.
 3. Se não reconhecer a pessoa, use **Recusar acesso**. Ela recebe um e-mail avisando.
 
-Para corrigir um papel, a UMP ou as datas, use **Editar** em "Vínculos vigentes": muda na hora, sem encerrar. Para
-dar mais um papel a quem já foi liberado (ou devolver um a quem ficou sem nenhum), use **Adicionar papel**. Ninguém
-altera o próprio papel.
+Ao dar um cargo de UMP, a opção **"Também é sócio desta UMP"** já vem marcada: o papel de sócio é criado junto e
+continua valendo quando o cargo termina.
 
-Para tirar um papel (alguém saiu da diretoria), use **Encerrar** em "Vínculos vigentes". O histórico fica guardado.
+## Papéis de quem já foi liberado
+Em "Pessoas" há um cartão por pessoa, com todos os papéis dela (use a busca). Alguém pode ser, ao mesmo tempo,
+presidente da UMP, sócio e ter um papel na federação.
+- **Adicionar papel:** dá mais um papel, ou devolve um a quem ficou sem nenhum.
+- **Editar:** corrige o papel, a UMP ou as datas, na hora, sem encerrar.
+- **Encerrar:** tira o papel (alguém saiu da diretoria). O histórico fica guardado.
+
+Você também pode dar papéis a si mesmo, com registro na auditoria. Só o **seu papel de administrador** precisa ser
+alterado por outro administrador. Vice-presidente e secretários da federação usam o papel **Mesa da federação**; o nome
+do cargo fica na **Diretoria**.
 
 ## UMPs
 Painel > **UMPs**: cadastrar (**Nova UMP**), editar dados e localização no mapa, ou **desativar**. UMP desativada

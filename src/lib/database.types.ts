@@ -591,7 +591,7 @@ isOneToOne: false
 { Args: { "p_versao": string }; Returns: undefined
                            },
 "alocar_usuario":
-{ Args: { "p_fim"?: string,"p_inicio"?: string,"p_papel": Database["public"]['Enums']["papel"],"p_perfil": string,"p_ump"?: string }; Returns: string
+{ Args: { "p_fim"?: string,"p_inicio"?: string,"p_papel": Database["public"]['Enums']["papel"],"p_perfil": string,"p_tambem_socio"?: boolean,"p_ump"?: string }; Returns: string
                            },
 "baixar_cobranca":
 { Args: { "p_cobranca_id": string,"p_data": string,"p_forma_pagamento": Database["public"]['Enums']["forma_pagamento"] }; Returns: {

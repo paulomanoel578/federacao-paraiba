@@ -35,7 +35,7 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"a0000000-0000-4000-8000-000000000000","role":"authenticated"}';
 select throws_ok($$ select public.editar_vinculo('c0000000-0000-4000-8000-000000000000', 'mesa_federacao', '2026-01-01') $$,
-  '42501', 'ninguém altera o próprio papel', 'admin não edita o próprio vínculo');
+  '42501', 'ninguém altera o próprio papel de administrador', 'admin não edita o próprio vínculo de administrador');
 select throws_ok($$ select public.editar_vinculo('c9000000-0000-4000-8000-000000000000', 'mesa_federacao', '2026-01-01') $$,
   'P0002', null, 'vínculo inexistente');
 select throws_ok($$ select public.editar_vinculo('c3000000-0000-4000-8000-000000000000', 'mesa_federacao', '2026-01-01') $$,

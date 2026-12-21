@@ -1,9 +1,12 @@
 import { Link } from 'react-router'
 
-import { menuInterno } from '../../app/navegacaoInterna'
+import { comAlertas, menuInterno } from '../../app/navegacaoInterna'
+import { botaoPrincipal } from '../../components/estilos'
 import { Icone } from '../../components/Icone'
 import { formatarDataISO } from '../../lib/datas'
 import { useTitulo } from '../../lib/titulo'
+import { AvisoPendencias } from '../admin/AvisoPendencias'
+import { usePendenciasAcesso } from '../admin/pendencias'
 import { MinhaSituacao } from '../contribuicoes/MinhaSituacao'
 import { ConfigFaixaEtaria, TotaisSocios } from '../socios/PainelFederacao'
 import { TotaisTesouraria } from '../tesouraria/TotaisTesouraria'
@@ -13,9 +16,10 @@ import { usePerfil } from './usePerfil'
 export function Painel() {
   useTitulo('Painel')
   const { data: perfil } = usePerfil()
+  const pendencias = usePendenciasAcesso(!!perfil?.ehAdmin)
   if (!perfil) return null
   const papeis = perfil.vinculos.map((v) => v.papel)
-  const grupos = menuInterno({ ehAdmin: perfil.ehAdmin, papeis })
+  const grupos = comAlertas(menuInterno({ ehAdmin: perfil.ehAdmin, papeis }), { '/app/admin/usuarios': pendencias.data?.total })
   const daFederacao = papeis.some(ehPapelFederacao)
   const ehSocio = papeis.includes('socio')
 
@@ -42,6 +46,14 @@ export function Painel() {
         </ul>
       </section>
 
+      {perfil.ehAdmin && pendencias.data && (
+        <AvisoPendencias aguardando={pendencias.data.aguardando} semPapel={pendencias.data.semPapel}>
+          <Link to="/app/admin/usuarios" className={`${botaoPrincipal} no-underline`}>
+            Resolver agora
+          </Link>
+        </AvisoPendencias>
+      )}
+
       {grupos.map((g) => (
         <section key={g.titulo} aria-labelledby={`grupo-${g.titulo}`}>
           <h2 id={`grupo-${g.titulo}`} className="text-sm font-semibold tracking-wider text-texto/80 uppercase font-sistema">
@@ -61,7 +73,14 @@ export function Painel() {
                     <span className="block font-titulo text-lg font-bold text-marinho">{i.rotulo}</span>
                     <span className="block text-sm text-texto/80">{i.descricao}</span>
                   </span>
-                  <Icone nome="seta" className="h-5 w-5 shrink-0 text-texto/40 group-hover:text-marinho" />
+                  {i.alerta ? (
+                    <span className="rounded-full bg-destaque px-2 text-xs leading-5 font-bold text-branco">
+                      {i.alerta}
+                      <span className="sr-only"> {i.alerta === 1 ? 'pendência' : 'pendências'}</span>
+                    </span>
+                  ) : (
+                    <Icone nome="seta" className="h-5 w-5 shrink-0 text-texto/40 group-hover:text-marinho" />
+                  )}
                 </Link>
               </li>
             ))}

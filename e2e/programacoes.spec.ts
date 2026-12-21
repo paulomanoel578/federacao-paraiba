@@ -56,7 +56,7 @@ test('secretário cria programações; a interna não aparece sem login nem para
 
   // Secretário vê a conta do sócio ligada ao cadastro (semear:local).
   await page.goto('/app/socios')
-  await expect(page.getByRole('list', { name: 'Contas de sócios' }).getByRole('combobox')).toHaveValue(/.+/)
+  await expect(page.getByRole('list', { name: 'Contas de sócios' }).getByLabel(/Ana Fictícia/)).toHaveValue(/.+/)
 
   // Sem login: só a pública, com imagem.
   await sair(page)

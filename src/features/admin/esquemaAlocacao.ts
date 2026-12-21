@@ -10,6 +10,7 @@ export const esquemaAlocacao = z
     umpId: z.string(),
     inicio: z.string().regex(dataISO, 'Informe a data de início.'),
     fim: z.string(),
+    tambemSocio: z.boolean(),
   })
   .superRefine((v, ctx) => {
     if (!ehPapelFederacao(v.papel) && !v.umpId) {
@@ -35,10 +36,23 @@ function camposRpc(d: DadosAlocacao) {
 
 /** Converte o formulário nos parâmetros da RPC alocar_usuario. */
 export function paraRpc(perfilId: string, d: DadosAlocacao) {
-  return { p_perfil: perfilId, ...camposRpc(d) }
+  return {
+    p_perfil: perfilId,
+    ...camposRpc(d),
+    // Só faz sentido junto com um cargo de UMP.
+    p_tambem_socio: d.tambemSocio && !ehPapelFederacao(d.papel) && d.papel !== 'socio',
+  }
 }
 
 /** Converte o formulário nos parâmetros da RPC editar_vinculo. */
 export function paraRpcEdicao(vinculoId: string, d: DadosAlocacao) {
   return { p_vinculo: vinculoId, ...camposRpc(d) }
+}
+
+const normalizar = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
+
+/** Busca por nome ou e-mail, sem diferenciar acentos e maiúsculas. */
+export function filtrarPessoas<T extends { nome: string; email: string }>(pessoas: T[], busca: string): T[] {
+  const alvo = normalizar(busca)
+  return alvo ? pessoas.filter((p) => normalizar(`${p.nome} ${p.email}`).includes(alvo)) : pessoas
 }

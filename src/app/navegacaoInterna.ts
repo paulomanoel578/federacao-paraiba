@@ -3,7 +3,7 @@
 import type { NomeIcone } from '../components/Icone'
 import { ehPapelFederacao, type Papel } from '../features/auth/papeis'
 
-export type ItemMenu = { para: string; rotulo: string; descricao: string; icone: NomeIcone }
+export type ItemMenu = { para: string; rotulo: string; descricao: string; icone: NomeIcone; alerta?: number }
 export type GrupoMenu = { titulo: string; itens: ItemMenu[] }
 
 export function menuInterno(p: { ehAdmin: boolean; papeis: readonly Papel[] }): GrupoMenu[] {
@@ -59,5 +59,15 @@ export function menuInterno(p: { ehAdmin: boolean; papeis: readonly Papel[] }): 
 export function atalhosCelular(grupos: readonly GrupoMenu[]) {
   const todos = grupos.flatMap((g) => g.itens)
   const atalhos = todos.length <= 4 ? todos : todos.slice(0, 3)
-  return { atalhos, temMais: todos.length > atalhos.length }
+  const escondidos = todos.slice(atalhos.length)
+  return {
+    atalhos,
+    temMais: escondidos.length > 0,
+    alertaEmMais: escondidos.reduce((n, i) => n + (i.alerta ?? 0), 0),
+  }
+}
+
+/** Põe o número de pendências nos itens (ex.: { '/app/admin/usuarios': 3 }). */
+export function comAlertas(grupos: readonly GrupoMenu[], alertas: Record<string, number | undefined>): GrupoMenu[] {
+  return grupos.map((g) => ({ ...g, itens: g.itens.map((i) => (alertas[i.para] ? { ...i, alerta: alertas[i.para] } : i)) }))
 }

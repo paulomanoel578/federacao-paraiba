@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { atalhosCelular, menuInterno } from './navegacaoInterna'
+import { atalhosCelular, comAlertas, menuInterno } from './navegacaoInterna'
 
 const rotas = (g: ReturnType<typeof menuInterno>) => g.flatMap((x) => x.itens.map((i) => i.para))
 
@@ -42,5 +42,11 @@ describe('menu interno', () => {
     const tes = atalhosCelular(menuInterno({ ehAdmin: false, papeis: ['tesoureiro_ump'] }))
     expect(tes.atalhos.map((a) => a.rotulo)).toEqual(['Tesouraria', 'Contribuições', 'Per capita'])
     expect(tes.temMais).toBe(true)
+  })
+
+  it('alerta de pendências aparece no item e, no celular, no "Mais"', () => {
+    const g = comAlertas(menuInterno({ ehAdmin: true, papeis: ['admin_federacao'] }), { '/app/admin/usuarios': 2 })
+    expect(g.flatMap((x) => x.itens).find((i) => i.para === '/app/admin/usuarios')?.alerta).toBe(2)
+    expect(atalhosCelular(g).alertaEmMais).toBe(2)
   })
 })

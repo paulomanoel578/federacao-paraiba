@@ -6,7 +6,8 @@ import { Logo } from '../../components/Logo'
 import { decidirAcesso } from '../../features/auth/acesso'
 import { sair, useAuth } from '../../features/auth/sessao'
 import { usePerfil } from '../../features/auth/usePerfil'
-import { atalhosCelular, menuInterno, type GrupoMenu, type ItemMenu } from '../navegacaoInterna'
+import { usePendenciasAcesso } from '../../features/admin/pendencias'
+import { atalhosCelular, comAlertas, menuInterno, type GrupoMenu, type ItemMenu } from '../navegacaoInterna'
 
 /**
  * Telas internas: sóbrias, fundo `fundo`, cartões brancos.
@@ -16,9 +17,12 @@ export function LayoutInterno() {
   const { sessao, carregando } = useAuth()
   const perfil = usePerfil()
   const liberado = decidirAcesso({ carregando, logado: !!sessao, perfil: perfil.data }) === 'liberado'
+  const pendencias = usePendenciasAcesso(liberado && !!perfil.data?.ehAdmin)
   const grupos =
     liberado && perfil.data
-      ? menuInterno({ ehAdmin: perfil.data.ehAdmin, papeis: perfil.data.vinculos.map((v) => v.papel) })
+      ? comAlertas(menuInterno({ ehAdmin: perfil.data.ehAdmin, papeis: perfil.data.vinculos.map((v) => v.papel) }), {
+          '/app/admin/usuarios': pendencias.data?.total,
+        })
       : []
   // "Mais" fecha sozinho ao trocar de tela: fica aberto só no caminho em que foi aberto.
   const { pathname } = useLocation()
@@ -110,8 +114,20 @@ function ItemNav({ item, fim = false }: { item: ItemMenu; fim?: boolean }) {
       }
     >
       <Icone nome={item.icone} />
-      {item.rotulo}
+      <span className="flex-1">{item.rotulo}</span>
+      <Selo n={item.alerta} />
     </NavLink>
+  )
+}
+
+/** Bolinha vermelha com o número de pendências. */
+function Selo({ n, className = '' }: { n?: number; className?: string }) {
+  if (!n) return null
+  return (
+    <span className={`inline-flex min-w-5 items-center justify-center rounded-full bg-destaque px-1.5 text-xs leading-5 font-bold text-branco ${className}`}>
+      {n > 99 ? '99+' : n}
+      <span className="sr-only"> {n === 1 ? 'pendência' : 'pendências'}</span>
+    </span>
   )
 }
 
@@ -139,7 +155,7 @@ function BarraCelular({
   maisAberto: boolean
   alternarMais: () => void
 }) {
-  const { atalhos, temMais } = atalhosCelular(grupos)
+  const { atalhos, temMais, alertaEmMais } = atalhosCelular(grupos)
   const aba = 'flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold no-underline leading-tight'
   const curto = (r: string) => r.replace(' à federação', '').replace(' e GTSI', '').replace(' e papéis', '')
   return (
@@ -176,7 +192,10 @@ function BarraCelular({
                 end={a.para === '/app'}
                 className={({ isActive }) => `${aba} ${isActive ? 'text-destaque' : 'text-texto/80'}`}
               >
-                <Icone nome={a.icone} className="h-6 w-6" />
+                <span className="relative">
+                  <Icone nome={a.icone} className="h-6 w-6" />
+                  <Selo n={a.alerta} className="absolute -top-1.5 -right-3" />
+                </span>
                 {curto(a.rotulo)}
               </NavLink>
             </li>
@@ -190,7 +209,10 @@ function BarraCelular({
                 aria-controls="menu-mais"
                 className={`${aba} ${maisAberto ? 'text-destaque' : 'text-texto/80'}`}
               >
-                <Icone nome={maisAberto ? 'fechar' : 'mais'} className="h-6 w-6" />
+                <span className="relative">
+                  <Icone nome={maisAberto ? 'fechar' : 'mais'} className="h-6 w-6" />
+                  {!maisAberto && <Selo n={alertaEmMais} className="absolute -top-1.5 -right-3" />}
+                </span>
                 Mais
               </button>
             </li>

@@ -17,7 +17,10 @@ export default defineConfig({
         short_name: 'Federação PB',
         description: 'UMPs, programações e gestão da Federação Paraíba de Mocidades.',
         lang: 'pt-BR',
-        start_url: '/app',
+        // Identidade do app já instalado (era o start_url antigo). Não mudar: viraria outro app no celular.
+        id: '/app',
+        // Abre na página inicial pública; a área interna fica no botão do cabeçalho.
+        start_url: '/',
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',

@@ -25,7 +25,7 @@
     "backup:testar": "bash scripts/backup/testar-restauracao.sh"
   },
   "dependencies": {
-    "@fontsource/cabin": "^5.3.1",
+    "@fontsource/cabin": "^6.0.1",
     "@fontsource/source-sans-3": "^5.3.2",
     "@hookform/resolvers": "^7.0.18",
     "@supabase/supabase-js": "^2.120.0",

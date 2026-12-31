@@ -1,6 +1,9 @@
 """Gera o mapa da Paraiba em SVG com os municipios da federacao destacados.
 
 Uso: python3 tools/gerar_mapa.py public/dados/municipios-pb.geojson public/marca/mapa-paraiba.svg
+     python3 tools/gerar_mapa.py public/dados/municipios-pb.geojson public/marca/mapa-paraiba-escuro.svg --escuro
+
+--escuro: fundo da página inicial. Mesma projeção, sem destaques nem títulos (as UMPs vêm do banco) e mais leve.
 """
 import json
 import math
@@ -28,6 +31,19 @@ def caminho(f):
         "M" + "L".join(f"{16 + (p[0] * k - x0) * esc:.1f},{16 + (y1 - p[1]) * esc:.1f}" for p in r) + "Z"
         for r in aneis(f["geometry"]))
 
+
+if "--escuro" in sys.argv:
+    def leve(r):
+        pts_ = [(round(16 + (p[0] * k - x0) * esc), round(16 + (y1 - p[1]) * esc)) for p in r]
+        sem_repetir = [p for i, p in enumerate(pts_) if i == 0 or p != pts_[i - 1]]
+        return "M" + "L".join(f"{x},{y}" for x, y in sem_repetir) + "Z"
+
+    d = "".join(leve(r) for f in feats for r in aneis(f["geometry"]))
+    Path(sys.argv[2]).write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600">'
+        f'<path d="{d}" fill="#002F6C" stroke="#0050B5" stroke-width="1.2" stroke-linejoin="round"/></svg>\n',
+        encoding="utf-8")
+    sys.exit()
 
 corpo = ""
 for f in sorted(feats, key=lambda f: f["properties"]["name"] in SEDES):

@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 
 import { GuardaApp } from '../features/auth/GuardaApp'
 import { PaginaEntrar } from '../features/auth/PaginaEntrar'
+import { RetornoGoogle } from '../features/auth/RetornoGoogle'
 import { PaginaDownloads } from '../features/documentos/PaginaDownloads'
 import { PaginaEventos } from '../features/programacoes/PaginaEventos'
 import { PaginaContato } from '../features/publico/PaginaContato'
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
     ],
   },
   { path: 'entrar', element: <PaginaEntrar /> },
+  { path: 'entrar/google', element: <RetornoGoogle /> },
   {
     path: 'app',
     element: <LayoutInterno />,

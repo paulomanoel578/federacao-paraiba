@@ -1,55 +1,88 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 
-import { Cartao } from '../../components/Cartao'
 import { Logo } from '../../components/Logo'
 import { supabase } from '../../lib/supabase'
-import { useAuth } from './sessao'
 import { useTitulo } from '../../lib/titulo'
+import { iniciarLogin } from './google'
+import { useAuth } from './sessao'
+
+/** Preenchido: a volta do Google é no próprio site (ver google.ts). Vazio: fluxo pelo endereço do Supabase. */
+const CLIENTE_GOOGLE = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
+
+const FALHAS: Record<string, string> = {
+  cancelado: 'Você saiu da tela do Google antes de concluir. Toque no botão para tentar de novo.',
+  invalido: 'O pedido de entrada venceu ou foi aberto em outro navegador. Toque no botão para tentar de novo.',
+  falhou: 'Não foi possível entrar com o Google. Confira a conexão e tente de novo.',
+}
 
 export function PaginaEntrar() {
   useTitulo('Entrar')
   const { sessao, carregando } = useAuth()
-  const [erro, setErro] = useState<string | null>(null)
+  const falha = (useLocation().state as { falha?: string } | null)?.falha
+  const [erro, setErro] = useState<string | null>(falha ? (FALHAS[falha] ?? null) : null)
+  const [abrindo, setAbrindo] = useState(false)
 
   if (!carregando && sessao) return <Navigate to="/app" replace />
 
   async function entrarComGoogle() {
     setErro(null)
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/app` },
-    })
-    if (error) setErro('Não foi possível entrar com o Google. Tente novamente.')
+    setAbrindo(true)
+    try {
+      if (CLIENTE_GOOGLE) {
+        window.location.assign(await iniciarLogin(CLIENTE_GOOGLE, window.location.origin))
+        return
+      }
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/app` },
+      })
+      if (error) throw error
+    } catch {
+      setErro(FALHAS.falhou)
+      setAbrindo(false)
+    }
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-fundo px-4 py-10">
-      <Cartao className="w-full max-w-sm text-center">
-        <div className="mx-auto h-24 w-fit">
-          <Logo variante="emblema" className="h-full" />
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-noite px-4 py-10">
+      <img
+        src="/marca/mapa-paraiba-escuro.svg"
+        alt=""
+        className="pointer-events-none absolute top-1/2 left-1/2 w-[70rem] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-50"
+      />
+      <div className="relative w-full max-w-sm">
+        <div className="rounded-cartao bg-branco p-8 text-center shadow-cartao">
+          <div className="mx-auto h-24 w-fit">
+            <Logo variante="emblema" className="h-full" />
+          </div>
+          <h1 className="mt-5 text-3xl">Entrar</h1>
+          <p className="mt-2">Use a sua conta Google. O primeiro acesso é liberado pela diretoria da federação.</p>
+
+          <button
+            type="button"
+            onClick={entrarComGoogle}
+            disabled={abrindo}
+            className="mt-6 flex w-full items-center justify-center gap-3 rounded-md border border-texto/40 bg-branco px-4 py-3 font-semibold text-texto transition-colors hover:border-marinho hover:bg-fundo disabled:opacity-70"
+          >
+            <img src="/marca/google.svg" alt="" width={20} height={20} />
+            {abrindo ? 'Abrindo o Google…' : 'Entrar com Google'}
+          </button>
+
+          {erro && (
+            <p role="alert" className="mt-4 rounded-md bg-destaque-suave px-3 py-2 text-sm">
+              {erro}
+            </p>
+          )}
+
+          {/* Só no ambiente de desenvolvimento: removido do build de produção. */}
+          {import.meta.env.DEV && <EntrarPorEmailLocal />}
         </div>
-        <h1 className="mt-4 text-2xl">Entrar</h1>
-        <p className="mt-2 text-sm">Use a sua conta Google. O acesso é liberado pela diretoria da federação.</p>
-
-        <button
-          type="button"
-          onClick={entrarComGoogle}
-          className="mt-6 w-full rounded-md bg-destaque px-4 py-3 font-semibold text-branco hover:bg-destaque-escuro"
-        >
-          Entrar com Google
-        </button>
-
-        {erro && (
-          <p role="alert" className="mt-4 rounded-md bg-destaque-suave px-3 py-2 text-sm">
-            {erro}
-          </p>
-        )}
-
-        {/* Só no ambiente de desenvolvimento: removido do build de produção. */}
-        {import.meta.env.DEV && <EntrarPorEmailLocal />}
-      </Cartao>
-    </div>
+        <p className="mt-6 text-center">
+          <Link to="/" className="font-semibold text-branco">Voltar ao site</Link>
+        </p>
+      </div>
+    </main>
   )
 }
 

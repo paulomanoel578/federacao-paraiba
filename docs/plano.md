@@ -82,6 +82,7 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
     10 telas internas; 352 pgTAP, 137 Vitest, 29 e2e.
   - Decidido em 19/12/2026: Secretarias = membros da diretoria da federação com cargo "Secretário(a) de/da/do …"
     (os 1º/2º secretários e o executivo ficam na diretoria); texto "Sobre", e-mail e Instagram editáveis pelo admin.
+  - Alterado em 31/12/2026: sem item próprio no menu; as secretarias aparecem em A Federação, só quando houver.
   - Pendente (Fase 10): teste em um celular real, com o app publicado.
 
 ## Fase 10: Publicação

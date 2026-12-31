@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 
 import { GuardaApp } from '../features/auth/GuardaApp'
 import { PaginaEntrar } from '../features/auth/PaginaEntrar'
@@ -8,7 +8,6 @@ import { PaginaEventos } from '../features/programacoes/PaginaEventos'
 import { PaginaContato } from '../features/publico/PaginaContato'
 import { PaginaFederacao } from '../features/publico/PaginaFederacao'
 import { PaginaInicial } from '../features/publico/PaginaInicial'
-import { PaginaSecretarias } from '../features/publico/PaginaSecretarias'
 import { PaginaUmp } from '../features/publico/PaginaUmp'
 import { PaginaUmps } from '../features/publico/PaginaUmps'
 import { LayoutInterno } from './layouts/LayoutInterno'
@@ -29,7 +28,8 @@ export const router = createBrowserRouter([
       { path: 'federacao', element: <PaginaFederacao /> },
       { path: 'umps', element: <PaginaUmps /> },
       { path: 'umps/:id', element: <PaginaUmp /> },
-      { path: 'secretarias', element: <PaginaSecretarias /> },
+      // Endereço antigo: as secretarias ficam em A Federação.
+      { path: 'secretarias', element: <Navigate to="/federacao" replace /> },
       { path: 'eventos', element: <PaginaEventos /> },
       { path: 'downloads', element: <PaginaDownloads /> },
       { path: 'contato', element: <PaginaContato /> },

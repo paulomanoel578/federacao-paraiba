@@ -3,7 +3,7 @@
 Você acompanha tudo da sua UMP. Não vê dados de outras UMPs.
 
 - **Diretoria**: mantenha a diretoria da UMP atualizada (**Novo membro**, cargo e período). Ela aparece na página
-  pública da UMP e em Secretarias.
+  pública da UMP.
 - **Sócios**: consultar, cadastrar e editar sócios, aniversariantes do mês e **Exportar CSV** (cadastro: veja o
   [guia do secretário](secretario.md)).
 - **Programações**: **Nova programação** (com imagem e local). Programações públicas aparecem em Eventos no site.

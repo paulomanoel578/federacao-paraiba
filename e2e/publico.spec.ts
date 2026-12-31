@@ -18,7 +18,6 @@ const publicas: [string, RegExp][] = [
   ['/federacao', /^A Federação \|/],
   ['/umps', /^UMPs \|/],
   [`/umps/${MANDACARU}`, /^UMP Mandacaru \|/],
-  ['/secretarias', /^Secretarias \|/],
   ['/eventos', /^Eventos \|/],
   ['/downloads', /^Downloads \|/],
   ['/contato', /^Contato \|/],
@@ -34,6 +33,31 @@ for (const [caminho, titulo] of publicas) {
     await semViolacoes(page, caminho)
   })
 }
+
+test('secretarias ficam em A Federação, só quando houver', async ({ page }) => {
+  await page.goto('/secretarias')
+  await expect(page).toHaveURL(/\/federacao$/)
+  await expect(page.getByRole('heading', { name: 'Diretoria', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Secretarias' })).toHaveCount(0)
+
+  const membro = (id: string, nome: string, cargo: string) => ({
+    id, nome, cargo, ump_id: null, ordem: 1, instagram: null, foto_path: null,
+    gestao_inicio: '2026-01-01', gestao_fim: null, publicar: true, consentimento_em: null,
+  })
+  let membros = [membro('a', 'Pessoa Fictícia Mesa', '1º Secretário')]
+  await page.route('**/rest/v1/diretorias*', (r) => r.fulfill({ json: membros }))
+  await page.reload()
+  await expect(page.getByText('Pessoa Fictícia Mesa')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Secretarias' })).toHaveCount(0)
+
+  membros = [...membros, membro('b', 'Pessoa Fictícia Missões', 'Secretária de Missões')]
+  await page.reload()
+  const secao = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Secretarias' }) })
+  await expect(secao.getByText('Pessoa Fictícia Missões')).toBeVisible()
+  await expect(secao.getByText('Pessoa Fictícia Mesa')).toHaveCount(0)
+  await expect(page.getByText('Pessoa Fictícia Missões')).toHaveCount(1)
+  await semViolacoes(page, '/federacao com secretarias')
+})
 
 test('telas internas principais sem violações de acessibilidade', async ({ page }) => {
   await entrarComo(page, 'admin@exemplo.test')

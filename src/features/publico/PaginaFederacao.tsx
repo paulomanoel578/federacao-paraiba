@@ -4,12 +4,14 @@ import { TopoPagina } from '../../components/TopoPagina'
 import { useTitulo } from '../../lib/titulo'
 import { CartaoMembro } from '../diretoria/CartaoMembro'
 import { FEDERACAO, useDiretoriaPublica } from '../diretoria/diretoria'
-import { paragrafos, useConfigSite } from './site'
+import { ehSecretaria, paragrafos, useConfigSite } from './site'
 
 export function PaginaFederacao() {
   useTitulo('A Federação')
   const diretoria = useDiretoriaPublica(FEDERACAO)
   const site = useConfigSite()
+  const mesa = diretoria.data?.filter((m) => !ehSecretaria(m.cargo))
+  const secretarias = diretoria.data?.filter((m) => ehSecretaria(m.cargo)) ?? []
 
   return (
     <>
@@ -25,12 +27,23 @@ export function PaginaFederacao() {
           <TituloSecao>Diretoria</TituloSecao>
           {diretoria.isPending && <Esqueleto itens={4} item="h-60" className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" />}
           {diretoria.isError && <p role="alert" className="mt-8 text-center">Não foi possível carregar a diretoria.</p>}
-          {diretoria.data?.length === 0 && <p className="mt-8 text-center">Diretoria em atualização.</p>}
+          {mesa?.length === 0 && <p className="mt-8 text-center">Diretoria em atualização.</p>}
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {diretoria.data?.map((m) => <CartaoMembro key={m.id} {...m} />)}
+            {mesa?.map((m) => <CartaoMembro key={m.id} {...m} />)}
           </div>
         </div>
       </section>
+
+      {secretarias.length > 0 && (
+        <section className="bg-branco py-20">
+          <div className="mx-auto max-w-6xl px-4">
+            <TituloSecao>Secretarias</TituloSecao>
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {secretarias.map((m) => <CartaoMembro key={m.id} {...m} />)}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   )
 }

@@ -79,7 +79,7 @@ cadastradas pelo administrador.
 ### 3.10 Diretoria e páginas públicas
 - Páginas sem login: início, sobre a federação, diretoria atual, mapa, próximas programações públicas.
 - Diretorias (federação e UMPs): cargo, nome, foto opcional, gestão. Publicar nome e foto exige consentimento.
-- Organização inspirada no site da UMP Nacional (menu: A Federação, UMPs, Secretarias, Eventos, Downloads, Contato), sem copiar textos ou imagens dele.
+- Organização inspirada no site da UMP Nacional (menu: A Federação, UMPs, Eventos, Downloads, Contato), sem copiar textos ou imagens dele. As secretarias aparecem em A Federação, só quando houver.
 - **Mapa da Paraíba** em SVG, com marcadores nas cidades das UMPs (base em `public/marca/mapa-paraiba.svg`). Tocar na cidade lista as UMPs. Versão em lista para acessibilidade.
 
 ### 3.11 E-mails automáticos

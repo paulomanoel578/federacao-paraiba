@@ -99,7 +99,13 @@ Uma fase por vez. Cada uma termina com testes passando e a validação feita.
 - [x] Guia de uma página por perfil; roteiro de troca anual de diretoria (`docs/guias/`)
 - [ ] Piloto com uma UMP por um mês antes de liberar para todas
 
+## Revisão de segurança e do site público (31/12/2026)
+- [x] Migration `endurecimento_seguranca`, CSP mais restrita, PKCE, ações do CI fixadas por hash, Dependabot
+- [x] Site público redesenhado; login no endereço do app (inativo até a configuração)
+- [ ] Aplicar a migration em produção, publicar o site e a Edge Function `enviar-emails`
+
 ## Pendências com o responsável (Paulo)
+- [ ] Login no endereço do app: seção 5 de `docs/configurar-google-oauth.md`
 - [x] Significado do código `601` (ver requisitos 3.5): confirmado o padrão
 - [x] O que a federação pode ver das UMPs: somente totais
 - [ ] Data de corte e regra do per capita, com o tesoureiro da federação

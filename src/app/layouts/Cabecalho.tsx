@@ -4,7 +4,10 @@ import { Link, NavLink, useLocation } from 'react-router'
 import { Logo } from '../../components/Logo'
 import { menuPublico } from '../navegacao'
 
-/** Transparente sobre o destaque da página inicial; sólido (`noite`) ao rolar e nas demais páginas. */
+const temTopoEscuro = (caminho: string) =>
+  caminho === '/' || menuPublico.some((m) => caminho === m.para || caminho.startsWith(`${m.para}/`))
+
+/** Transparente sobre o topo escuro das páginas; sólido (`noite`) ao rolar. */
 export function Cabecalho() {
   const [rolou, setRolou] = useState(false)
   const [aberto, setAberto] = useState(false)
@@ -19,17 +22,24 @@ export function Cabecalho() {
 
   const fechar = () => setAberto(false)
 
-  // Transparente só sobre o destaque escuro da página inicial.
-  const solido = rolou || aberto || pathname !== '/'
+  useEffect(() => {
+    if (!aberto) return
+    const aoTeclar = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false)
+    window.addEventListener('keydown', aoTeclar)
+    return () => window.removeEventListener('keydown', aoTeclar)
+  }, [aberto])
+
+  // As páginas do site abrem com um topo escuro; a de erro, não.
+  const solido = rolou || aberto || !temTopoEscuro(pathname)
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+      className={`cabecalho-site fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         solido ? 'bg-noite shadow-lg' : 'bg-transparent'
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:h-20">
-        <Link to="/" className="h-11 sm:h-14" aria-label="Início">
+        <Link to="/" viewTransition className="h-11 sm:h-14" aria-label="Início">
           <Logo variante="horizontal" sobreEscuro className="h-full" />
         </Link>
 
@@ -39,9 +49,10 @@ export function Cabecalho() {
               <li key={item.para}>
                 <NavLink
                   to={item.para}
+                  viewTransition
                   className={({ isActive }) =>
-                    `rounded-md px-3 py-2 text-sm font-semibold tracking-wide text-branco uppercase no-underline transition-colors hover:bg-branco/10 ${
-                      isActive ? 'bg-branco/15' : ''
+                    `block border-b-2 px-3 py-2 text-sm font-semibold tracking-wide text-branco uppercase no-underline transition-colors hover:border-branco ${
+                      isActive ? 'border-destaque' : 'border-transparent'
                     }`
                   }
                 >
@@ -75,12 +86,13 @@ export function Cabecalho() {
       </div>
 
       {aberto && (
-        <nav id="menu-celular" aria-label="Principal" onClick={fechar} className="border-t border-branco/10 bg-noite font-sistema lg:hidden">
+        <nav id="menu-celular" aria-label="Principal" onClick={fechar} className="menu-abrir border-t border-branco/10 bg-noite font-sistema lg:hidden">
           <ul className="mx-auto max-w-6xl px-4 py-3">
             {menuPublico.map((item) => (
               <li key={item.para}>
                 <NavLink
                   to={item.para}
+                  viewTransition
                   className="block rounded-md px-3 py-3 font-semibold tracking-wide text-branco uppercase no-underline hover:bg-branco/10"
                 >
                   {item.rotulo}

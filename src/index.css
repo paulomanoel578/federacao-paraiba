@@ -34,7 +34,7 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
   }
   body {
     @apply bg-branco font-texto text-texto antialiased;
@@ -52,8 +52,117 @@
   p a {
     @apply underline underline-offset-2;
   }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
   :focus-visible {
     outline: 3px solid var(--cor-primaria);
     outline-offset: 2px;
+  }
+}
+
+/* Divisória inclinada: a seção termina em diagonal e a seguinte entra por baixo dela. */
+@utility corte-inclinado {
+  --corte: clamp(1.5rem, 4vw, 4rem);
+  position: relative;
+  z-index: 1;
+  margin-bottom: calc(var(--corte) * -1);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--corte)), 0 100%);
+}
+
+/* Link que ocupa o cartão inteiro, sem aninhar links. */
+@utility link-cartao {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* Abertura da página inicial: o estado aparece e as UMPs se acendem uma a uma. Só uma vez. */
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes acender {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+@keyframes onda {
+  from {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+@keyframes abrir-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.mapa-surgir {
+  animation: surgir 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.pino,
+.pino-onda {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pino {
+  animation: acender 0.5s ease-out both;
+}
+.pino-onda {
+  opacity: 0;
+  animation: onda 1.4s ease-out 2 backwards;
+}
+.pino-1 {
+  animation-delay: 0.5s;
+}
+.pino-2 {
+  animation-delay: 0.65s;
+}
+.pino-3 {
+  animation-delay: 0.8s;
+}
+.pino-4 {
+  animation-delay: 0.95s;
+}
+.menu-abrir {
+  animation: abrir-menu 0.18s ease-out;
+}
+
+/* Troca de página do site: o conteúdo dissolve e o cabeçalho fica parado. */
+.cabecalho-site {
+  view-transition-name: cabecalho;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

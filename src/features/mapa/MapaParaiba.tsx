@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { enquadrar, ESTADO_INTEIRO, paraViewBox } from './enquadramento'
 import { agruparPorMunicipio, type UmpNoMapa } from './municipios'
@@ -18,6 +18,12 @@ export function MapaParaiba<T extends UmpNoMapa>({ umps, renderUmp = (u) => u.no
   const [inteiro, setInteiro] = useState(false)
   const escolhido = grupos.find((g) => g.municipio.codigo === codigo) ?? null
 
+  // No celular a lista fica abaixo do mapa: traz o resultado para a tela.
+  const painel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (codigo) painel.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [codigo])
+
   const regiao = enquadrar(grupos.map((g) => g.municipio))
   const caixa = inteiro ? ESTADO_INTEIRO : regiao
   const podeAproximar = regiao.largura < ESTADO_INTEIRO.largura
@@ -25,8 +31,8 @@ export function MapaParaiba<T extends UmpNoMapa>({ umps, renderUmp = (u) => u.no
   const r = caixa.largura * 0.028
 
   return (
-    <div>
-      <div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-cartao bg-branco shadow-cartao">
+    <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+      <div className="relative w-full overflow-hidden rounded-cartao bg-branco shadow-cartao">
         <svg viewBox={paraViewBox(caixa)} className="block h-auto w-full" aria-hidden="true">
           <image href="/marca/mapa-paraiba.svg" x={0} y={0} width={1000} height={600} />
           {grupos.map(({ municipio, umps: lista }) => {
@@ -86,10 +92,11 @@ export function MapaParaiba<T extends UmpNoMapa>({ umps, renderUmp = (u) => u.no
         )}
       </div>
 
+      <div className="space-y-6">
       {escolhido && (
-        <div className="mx-auto mt-4 max-w-md rounded-cartao bg-branco p-4 shadow-cartao" aria-live="polite">
+        <div ref={painel} className="menu-abrir scroll-my-24 rounded-cartao border-l-4 border-destaque bg-branco p-5 shadow-cartao" aria-live="polite">
           <p className="font-titulo text-lg font-bold text-marinho">{escolhido.municipio.nome}</p>
-          <ul className="mt-2 space-y-1">
+          <ul className="mt-3 space-y-3">
             {escolhido.umps.map((u) => (
               <li key={u.id}>{renderUmp(u)}</li>
             ))}
@@ -97,16 +104,16 @@ export function MapaParaiba<T extends UmpNoMapa>({ umps, renderUmp = (u) => u.no
         </div>
       )}
 
-      <section className="mx-auto mt-6 max-w-2xl" aria-label="UMPs por cidade">
+      <section aria-label="UMPs por cidade">
         <h2 className="sr-only">UMPs por cidade (versão em lista)</h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
           {grupos.map(({ municipio, umps: lista }) => (
             <li key={municipio.codigo}>
               <button
                 type="button"
                 onClick={() => setCodigo(municipio.codigo)}
                 aria-pressed={municipio.codigo === codigo}
-                className="w-full rounded-cartao bg-branco p-4 text-left shadow-cartao hover:ring-2 hover:ring-primaria/40"
+                className="w-full rounded-cartao bg-branco p-4 text-left shadow-cartao transition-shadow aria-pressed:ring-2 aria-pressed:ring-marinho hover:ring-2 hover:ring-primaria/40"
               >
                 <span className="font-titulo font-bold text-marinho">{municipio.nome}</span>
                 <span className="block text-sm">
@@ -117,6 +124,7 @@ export function MapaParaiba<T extends UmpNoMapa>({ umps, renderUmp = (u) => u.no
           ))}
         </ul>
       </section>
+      </div>
     </div>
   )
 }

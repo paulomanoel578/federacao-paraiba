@@ -16,6 +16,12 @@ export function useConfigSite() {
   })
 }
 
+/** Primeiro dia do sexto mês à frente: a agenda do site mostra seis meses. */
+export function seisMesesDepois(hoje: string) {
+  const total = Number(hoje.slice(0, 4)) * 12 + Number(hoje.slice(5, 7)) - 1 + 6
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}-01`
+}
+
 /** Parágrafos separados por linha em branco. */
 export function paragrafos(texto: string): string[] {
   return texto

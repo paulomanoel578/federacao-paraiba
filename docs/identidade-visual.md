@@ -27,6 +27,8 @@ Vermelho não significa "saída" sozinho na tesouraria: usar também sinal e ró
 
 ## Componentes, no estilo do site
 - Cabeçalho transparente sobre o destaque inicial e sólido (`noite`) ao rolar; no celular, menu recolhido.
+- Páginas do site: topo `noite` (`TopoPagina`) com divisória inclinada (`corte-inclinado`); a inicial abre com o mapa da
+  Paraíba e as cidades com UMP acesas. Troca de página com dissolução; tudo respeita "reduzir movimento".
 - Título de seção centralizado, em caixa alta, com um traço `destaque` de cada lado.
 - Cartões brancos, cantos de 12 px, sombra leve.
 - Notícias e programações: cartão vertical com imagem, degradê escuro e botão contornado.
@@ -46,6 +48,7 @@ Usar os arquivos como estão; não redesenhar, recolorir ou distorcer.
 | `icone-app.png` | Ícone do PWA e favicon |
 | `original/logo-original.png` | Arquivo recebido |
 | `mapa-paraiba.svg` | Base do mapa interativo |
+| `mapa-paraiba-escuro.svg` | Fundo da página inicial e da tela de entrada |
 
 Em fundo escuro, colocar a logo sobre uma placa branca (a parte preta some no escuro).
 Os PNGs vêm de uma imagem de 640 px: **[CONFIRMAR]** pedir o original em vetor ou alta resolução.

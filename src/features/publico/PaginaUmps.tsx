@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 
-import { TituloSecao } from '../../components/TituloSecao'
+import { Esqueleto } from '../../components/Esqueleto'
+import { TopoPagina } from '../../components/TopoPagina'
 import { urlPublica } from '../../lib/armazenamento'
 import { useTitulo } from '../../lib/titulo'
 import { MapaParaiba } from '../mapa/MapaParaiba'
@@ -12,26 +13,23 @@ export function PaginaUmps() {
   const desativadas = umps.data?.filter((u) => u.status === 'desativada') ?? []
 
   return (
-    <section className="bg-fundo pt-28 pb-20 sm:pt-36">
+    <>
+      <TopoPagina titulo="UMPs">
+        <p>Escolha uma cidade para ver as UMPs da federação.</p>
+      </TopoPagina>
+      <section className="bg-fundo pt-24 pb-20 sm:pt-32">
       <div className="mx-auto max-w-6xl px-4">
-        <TituloSecao como="h1">UMPs</TituloSecao>
-        <p className="mx-auto mt-4 max-w-2xl text-center">
-          Toque em uma cidade no mapa para ver as UMPs da federação.
-        </p>
-
-        {umps.isPending && (
-          <p className="mt-8 flex min-h-[32rem] items-start justify-center" aria-live="polite">Carregando…</p>
-        )}
+        {umps.isPending && <Esqueleto itens={1} item="h-[32rem]" />}
         {umps.isError && <p role="alert" className="mt-8 text-center">Não foi possível carregar as UMPs.</p>}
         {umps.data && (
-          <div className="mt-8">
+          <div>
             <MapaParaiba
               umps={umps.data}
               renderUmp={(u) => (
                 <span className="flex items-center gap-2">
                   {u.logo_path && <img src={urlPublica(u.logo_path)!} alt="" className="h-8 w-8 rounded object-contain" />}
                   <span>
-                    <Link to={`/umps/${u.id}`} className="font-semibold">{u.nome}</Link>
+                    <Link to={`/umps/${u.id}`} viewTransition className="font-semibold">{u.nome}</Link>
                     {u.igreja && <span className="block text-sm text-texto/80">{u.igreja}</span>}
                     {u.redes_sociais.instagram && (
                       <a href={`https://instagram.com/${u.redes_sociais.instagram}`} target="_blank" rel="noopener noreferrer" className="text-sm">
@@ -46,7 +44,7 @@ export function PaginaUmps() {
         )}
 
         {desativadas.length > 0 && (
-          <div className="mx-auto mt-10 max-w-2xl">
+          <div className="mt-10">
             <h2 className="text-lg">UMPs desativadas</h2>
             <ul className="mt-2 space-y-1 text-sm">
               {desativadas.map((u) => (
@@ -58,6 +56,7 @@ export function PaginaUmps() {
           </div>
         )}
       </div>
-    </section>
+      </section>
+    </>
   )
 }

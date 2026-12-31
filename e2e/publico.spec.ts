@@ -70,7 +70,7 @@ test('admin edita o texto Sobre e o contato; o site público mostra', async ({ p
   await page.goto('/')
   await expect(page.getByText(marca)).toBeVisible()
   await page.goto('/contato')
-  await expect(page.getByRole('link', { name: '@federacao.ficticia' })).toHaveAttribute('href', 'https://instagram.com/federacao.ficticia')
+  await expect(page.getByRole('main').getByRole('link', { name: '@federacao.ficticia' })).toHaveAttribute('href', 'https://instagram.com/federacao.ficticia')
 })
 
 test('mapa leva à página da UMP; pular para o conteúdo funciona pelo teclado', async ({ page }) => {

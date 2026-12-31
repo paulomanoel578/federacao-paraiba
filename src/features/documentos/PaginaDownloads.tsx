@@ -1,5 +1,6 @@
 import { Cartao } from '../../components/Cartao'
-import { TituloSecao } from '../../components/TituloSecao'
+import { Esqueleto } from '../../components/Esqueleto'
+import { TopoPagina } from '../../components/TopoPagina'
 import { useTitulo } from '../../lib/titulo'
 import { separarGtsi, useDocumentos } from './documentos'
 import { ItemDocumento, ListaPorCategoria } from './PaginaDocumentos'
@@ -11,11 +12,13 @@ export function PaginaDownloads() {
   const { atual, demais } = separarGtsi(documentos.data ?? [])
 
   return (
-    <section className="bg-fundo pt-28 pb-20 sm:pt-36">
+    <>
+      <TopoPagina titulo="Downloads">
+        <p>Materiais da federação para as UMPs.</p>
+      </TopoPagina>
+      <section className="min-h-96 bg-fundo pt-28 pb-20 sm:pt-36">
       <div className="mx-auto max-w-4xl space-y-6 px-4">
-        <TituloSecao como="h1">Downloads</TituloSecao>
-        <p className="text-center">Materiais da federação para as UMPs.</p>
-        {documentos.isPending && <p aria-live="polite">Carregando…</p>}
+        {documentos.isPending && <Esqueleto itens={2} item="h-28" className="space-y-4" />}
         {documentos.isError && <p role="alert">Não foi possível carregar os documentos.</p>}
         {atual && (
           <Cartao>
@@ -27,6 +30,7 @@ export function PaginaDownloads() {
         )}
         {documentos.data && (demais.length > 0 || !atual) && <ListaPorCategoria documentos={demais} />}
       </div>
-    </section>
+      </section>
+    </>
   )
 }

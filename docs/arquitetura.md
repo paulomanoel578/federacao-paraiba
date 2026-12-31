@@ -78,6 +78,11 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
   `recusar_usuario`, `editar_vinculo` e `encerrar_vinculo` (validam o papel por dentro). Editar altera a própria linha e
   a auditoria guarda o antes e o depois. `definir_admin_inicial` só pela `service_role`.
 - Frontend usa a chave **publicável**; a chave secreta só existe em scripts locais e no servidor.
+- Login (31/12/2026): com `VITE_GOOGLE_CLIENT_ID`, o app pede ao Google só o `id_token` e o troca por sessão com
+  `signInWithIdToken`, com `state` e `nonce` de uso único; sem a variável, OAuth do Supabase com PKCE.
+- CSP em `vercel.json`: `connect-src` e `img-src` citam o projeto Supabase de produção. Trocou de projeto, trocar ali.
+- O visitante sem login lê só as colunas usadas no site (grant por coluna para `anon`): coluna nova que precise ser
+  pública exige grant. Diretoria publicada só aparece durante a gestão.
 - Ordem das telas internas: login → recusado → termo de privacidade → espera (pendente) → painel.
 - Federação enxerga **totais** das UMPs (sócios ativos, per capita, envios) por views ou funções agregadas. **Não** lê nomes de sócios nem lançamentos (confirmado em 14/12/2026).
 - Somente `admin_federacao` cria e edita vínculos, inclusive os próprios (decidido em 19/12/2026; fica na auditoria).

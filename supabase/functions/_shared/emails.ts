@@ -47,6 +47,19 @@ function texto(v: unknown): string {
   return String(v ?? '').replace(/[\r\n]+/g, ' ').trim()
 }
 
+/**
+ * Nome vindo da conta Google: qualquer pessoa escolhe o seu. Sem endereços nem símbolos e curto, para o aviso
+ * enviado aos administradores não servir de isca (link clicável num e-mail legítimo da federação).
+ */
+export function nomeSeguro(v: unknown): string {
+  return texto(v)
+    .replace(/[^\p{L}\p{M}\s'-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60)
+    .trim()
+}
+
 type Conteudo = { assunto: string; paragrafos: string[]; acao: string; caminho: string }
 
 function conteudo(modelo: Modelo, d: Dados): Conteudo {
@@ -55,7 +68,7 @@ function conteudo(modelo: Modelo, d: Dados): Conteudo {
       return {
         assunto: 'Novo acesso aguardando liberação',
         paragrafos: [
-          `${d.nome ? texto(d.nome) : 'Uma pessoa'} entrou no app e aguarda a definição de UMP e papel.`,
+          `${nomeSeguro(d.nome) || 'Uma pessoa'} entrou no app e aguarda a definição de UMP e papel.`,
         ],
         acao: 'Ver usuários',
         caminho: '/app/admin/usuarios',

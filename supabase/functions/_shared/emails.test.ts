@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { escapar, montarEmail, processarFila, provedorAppsScript, provedorTeste, type ItemFila, type Mensagem, type Modelo } from './emails.ts'
+import { escapar, montarEmail, nomeSeguro, processarFila, provedorAppsScript, provedorTeste, type ItemFila, type Mensagem, type Modelo } from './emails.ts'
 
 const APP = 'https://app.exemplo.test/'
 
@@ -36,6 +36,19 @@ describe('montarEmail', () => {
     expect(e.html).not.toContain('<script>')
     expect(e.html).toContain('&lt;script&gt;')
     expect(escapar(`a&b'"`)).toBe('a&amp;b&#39;&quot;')
+  })
+})
+
+describe('nomeSeguro', () => {
+  it('mantém nomes comuns', () => {
+    expect(nomeSeguro("Ana D'Ávila Fictícia-Souza")).toBe("Ana D'Ávila Fictícia-Souza")
+  })
+  it('não deixa link no aviso de novo acesso', () => {
+    const e = montarEmail('usuario_pendente', { nome: 'Acesse https://golpe.exemplo.test/x agora' }, APP)
+    expect(e.texto).not.toMatch(/golpe\.exemplo|\/x/)
+    expect(e.html).not.toMatch(/golpe\.exemplo/)
+    expect(nomeSeguro('a'.repeat(200))).toHaveLength(60)
+    expect(montarEmail('usuario_pendente', { nome: '://' }, APP).texto).toContain('Uma pessoa entrou')
   })
 })
 

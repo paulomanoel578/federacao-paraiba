@@ -9,8 +9,8 @@ cada papel permite.
 |---|---|
 | [administrador.md](administrador.md) | Administrador da federação |
 | [mesa.md](mesa.md) | Mesa e tesoureiro da federação |
-| [presidente.md](presidente.md) | Presidente da UMP |
-| [secretario.md](secretario.md) | Secretário da UMP |
+| [presidente.md](presidente.md) | Presidente e vice-presidente da UMP |
+| [secretario.md](secretario.md) | Secretário e 2º secretário da UMP |
 | [tesoureiro.md](tesoureiro.md) | Tesoureiro da UMP |
 | [socio.md](socio.md) | Sócio |
 | [troca-de-diretoria.md](troca-de-diretoria.md) | Roteiro anual de troca de diretoria (administrador e UMPs) |

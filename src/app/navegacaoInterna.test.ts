@@ -31,6 +31,13 @@ describe('menu interno', () => {
     expect(rotas(g)).toContain('/app/diretoria')
   })
 
+  it('vice-presidente e 2º secretário veem o mesmo menu do titular', () => {
+    const menu = (papel: 'presidente_ump' | 'vice_presidente_ump' | 'secretario_ump' | 'segundo_secretario_ump') =>
+      menuInterno({ ehAdmin: false, papeis: [papel] })
+    expect(menu('vice_presidente_ump')).toEqual(menu('presidente_ump'))
+    expect(menu('segundo_secretario_ump')).toEqual(menu('secretario_ump'))
+  })
+
   it('sem papel vigente, menu vazio', () => {
     expect(menuInterno({ ehAdmin: false, papeis: [] })).toEqual([])
   })

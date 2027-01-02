@@ -9,7 +9,7 @@ Faça logo após a posse das novas diretorias (federação e UMPs). Tempo estima
 - [ ] Envios pendentes à federação resolvidos.
 
 ## Na troca (administrador)
-- [ ] Em **Usuários e papéis**, **Encerrar** os vínculos de quem saiu (presidente, secretário, tesoureiro, mesa).
+- [ ] Em **Usuários e papéis**, **Encerrar** os vínculos de quem saiu (presidente, vice, secretários, tesoureiro, mesa).
   Quem continua sócio mantém o papel de sócio. Não use **Editar** aqui: encerrar guarda quem ocupou cada cargo.
 - [ ] Pedir aos novos que entrem no app com a conta Google e **atribuir os papéis** (com início e fim da gestão).
   Para quem já foi liberado, use **Adicionar papel**.

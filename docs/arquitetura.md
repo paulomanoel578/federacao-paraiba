@@ -71,6 +71,8 @@ Se o envio do anexo falhar, o lançamento fica marcado como "sem comprovante" e 
 ## 4. Segurança
 - Funções SQL `privado.tem_papel(ump_id, papeis[])` e `privado.eh_federacao(papeis[])`, usadas nas políticas.
   Ficam no schema `privado`, que não é exposto pela API (funções `security definer` em `public` viram endpoints).
+- Vice-presidente e 2º secretário da UMP (02/01/2027) têm as mesmas permissões do presidente e do secretário:
+  `privado.papel_base` (no frontend, `papelBase`) converte o papel antes da comparação. As políticas citam só o titular.
 - Vínculo vale quando: perfil `ativo`, `inicio <= hoje`, `fim` nulo ou `>= hoje` (inclusivo, fuso de Fortaleza)
   e `encerrado_em` nulo (revogação imediata pelo admin).
 - Cada tabela recebe `GRANT` explícito: tabelas novas não ficam expostas sozinhas na Data API.

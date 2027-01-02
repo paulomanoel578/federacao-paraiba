@@ -1,6 +1,7 @@
 # Guia do presidente da UMP
 
 Você acompanha tudo da sua UMP. Não vê dados de outras UMPs.
+O **vice-presidente** tem o mesmo acesso: este guia vale para os dois.
 
 - **Diretoria**: mantenha a diretoria da UMP atualizada (**Novo membro**, cargo e período). Ela aparece na página
   pública da UMP.

@@ -8,6 +8,7 @@ import { CampoImagem } from '../../components/CampoImagem'
 import { Cartao } from '../../components/Cartao'
 import { hojeISO } from '../../lib/datas'
 import { supabase } from '../../lib/supabase'
+import { papelBase } from '../auth/papeis'
 import { usePerfil } from '../auth/usePerfil'
 import { useUmps } from '../umps/umps'
 import {
@@ -41,7 +42,7 @@ function useEscoposEdicao(): EscopoEdicao[] | null {
     lista.push({ id: 'federacao', nome: 'Federação' })
   }
   const ids = new Set(
-    eu.vinculos.filter((v) => v.ump_id && ['secretario_ump', 'presidente_ump'].includes(v.papel)).map((v) => v.ump_id!),
+    eu.vinculos.filter((v) => v.ump_id && ['secretario_ump', 'presidente_ump'].includes(papelBase(v.papel))).map((v) => v.ump_id!),
   )
   for (const u of umps) if (ids.has(u.id) && u.status === 'ativa') lista.push({ id: u.id, nome: u.nome })
   return lista

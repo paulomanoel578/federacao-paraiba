@@ -9,7 +9,9 @@ export const ROTULO_PAPEL: Record<Papel, string> = {
   tesoureiro_federacao: 'Tesoureiro da federação',
   mesa_federacao: 'Mesa da federação',
   presidente_ump: 'Presidente da UMP',
+  vice_presidente_ump: 'Vice-presidente da UMP',
   secretario_ump: 'Secretário da UMP',
+  segundo_secretario_ump: '2º Secretário da UMP',
   tesoureiro_ump: 'Tesoureiro da UMP',
   socio: 'Sócio',
 }
@@ -18,6 +20,13 @@ const PAPEIS_FEDERACAO: readonly Papel[] = ['admin_federacao', 'tesoureiro_feder
 
 export function ehPapelFederacao(papel: Papel): boolean {
   return PAPEIS_FEDERACAO.includes(papel)
+}
+
+/** Espelha privado.papel_base: o vice-presidente pode o mesmo que o presidente; o 2º secretário, o mesmo que o secretário. */
+export function papelBase(papel: Papel): Papel {
+  if (papel === 'vice_presidente_ump') return 'presidente_ump'
+  if (papel === 'segundo_secretario_ump') return 'secretario_ump'
+  return papel
 }
 
 export type VinculoBasico = {

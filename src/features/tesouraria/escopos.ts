@@ -1,3 +1,4 @@
+import { papelBase } from '../auth/papeis'
 import { usePerfil } from '../auth/usePerfil'
 import { useUmps } from '../umps/umps'
 
@@ -10,8 +11,9 @@ export function useEscopos(): Escopo[] | null {
   if (!eu || !umps) return null
   const papeis = new Map<string, Set<string>>()
   for (const v of eu.vinculos) {
-    if (!v.ump_id || !['presidente_ump', 'tesoureiro_ump'].includes(v.papel)) continue
-    papeis.set(v.ump_id, (papeis.get(v.ump_id) ?? new Set()).add(v.papel))
+    const papel = papelBase(v.papel)
+    if (!v.ump_id || !['presidente_ump', 'tesoureiro_ump'].includes(papel)) continue
+    papeis.set(v.ump_id, (papeis.get(v.ump_id) ?? new Set()).add(papel))
   }
   return umps
     .filter((u) => papeis.has(u.id))

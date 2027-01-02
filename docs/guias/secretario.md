@@ -1,5 +1,7 @@
 # Guia do secretário da UMP
 
+O **2º secretário** tem o mesmo acesso: este guia vale para os dois.
+
 ## Sócios
 Painel > **Sócios** > **Novo sócio**: nome, data de nascimento, categoria (ativo ou cooperador), data de admissão e,
 se quiser, telefone e e-mail. Só o necessário: **nunca CPF ou RG**. Para muitos de uma vez, use **Importar CSV** (use **Baixar modelo**

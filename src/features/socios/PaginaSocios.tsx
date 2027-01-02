@@ -7,6 +7,7 @@ import { botao, campo } from '../../components/estilos'
 import { Cartao } from '../../components/Cartao'
 import { calcularIdade, formatarDataISO, hojeISO } from '../../lib/datas'
 import { supabase } from '../../lib/supabase'
+import { papelBase } from '../auth/papeis'
 import { usePerfil } from '../auth/usePerfil'
 import { useUmps } from '../umps/umps'
 import { ContasSocios } from './ContasSocios'
@@ -37,8 +38,9 @@ function useEscopos() {
   if (!eu || !umps) return null
   const papeis = new Map<string, Set<string>>()
   for (const v of eu.vinculos) {
-    if (!v.ump_id || !['secretario_ump', 'presidente_ump', 'tesoureiro_ump'].includes(v.papel)) continue
-    papeis.set(v.ump_id, (papeis.get(v.ump_id) ?? new Set()).add(v.papel))
+    const papel = papelBase(v.papel)
+    if (!v.ump_id || !['secretario_ump', 'presidente_ump', 'tesoureiro_ump'].includes(papel)) continue
+    papeis.set(v.ump_id, (papeis.get(v.ump_id) ?? new Set()).add(papel))
   }
   return umps
     .filter((u) => papeis.has(u.id))

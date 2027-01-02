@@ -22,7 +22,8 @@ presidente da UMP, sócio e ter um papel na federação.
 
 Você também pode dar papéis a si mesmo, com registro na auditoria. Só o **seu papel de administrador** precisa ser
 alterado por outro administrador. Vice-presidente e secretários da federação usam o papel **Mesa da federação**; o nome
-do cargo fica na **Diretoria**.
+do cargo fica na **Diretoria**. Nas UMPs, use os papéis **Vice-presidente da UMP** e **2º Secretário da UMP**, que têm
+o mesmo acesso do presidente e do secretário.
 
 ## UMPs
 Painel > **UMPs**: cadastrar (**Nova UMP**), editar dados e localização no mapa, ou **desativar**. UMP desativada

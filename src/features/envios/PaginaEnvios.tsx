@@ -8,6 +8,7 @@ import { Cartao } from '../../components/Cartao'
 import { baixarArquivo, formatarTamanho, lerTipo, MIME, nomeArquivo, useLinksAssinados, type Extensao } from '../../lib/arquivos'
 import { formatarDataHora } from '../../lib/datas'
 import { supabase } from '../../lib/supabase'
+import { papelBase } from '../auth/papeis'
 import { usePerfil } from '../auth/usePerfil'
 import { mensagemErro } from '../tesouraria/tesouraria'
 import { useUmps } from '../umps/umps'
@@ -41,7 +42,7 @@ export function PaginaEnvios() {
   const { data: umps } = useUmps()
   const recebe = eu?.vinculos.some((v) => v.papel === 'admin_federacao' || v.papel === 'mesa_federacao') ?? false
   const umpsQueEnviam = new Set(
-    eu?.vinculos.filter((v) => v.ump_id && ['presidente_ump', 'secretario_ump'].includes(v.papel)).map((v) => v.ump_id!),
+    eu?.vinculos.filter((v) => v.ump_id && ['presidente_ump', 'secretario_ump'].includes(papelBase(v.papel))).map((v) => v.ump_id!),
   )
   const podeEnviarEm = (umps ?? []).filter((u) => umpsQueEnviam.has(u.id) && u.status === 'ativa')
   const envios = useEnvios()

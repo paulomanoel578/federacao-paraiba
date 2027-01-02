@@ -9,6 +9,7 @@ import { CampoImagem } from '../../components/CampoImagem'
 import { enviarImagemPublica, removerImagemPublica, urlPublica } from '../../lib/armazenamento'
 import { formatarDataISO, hojeISO } from '../../lib/datas'
 import { supabase } from '../../lib/supabase'
+import { papelBase } from '../auth/papeis'
 import { usePerfil } from '../auth/usePerfil'
 import { useUmps } from '../umps/umps'
 import {
@@ -33,7 +34,7 @@ function useEscopos() {
   const ativas = umps.filter((u) => u.status === 'ativa')
   if (eu.ehAdmin) return [{ id: FEDERACAO, nome: 'Federação' }, ...ativas.map((u) => ({ id: u.id, nome: u.nome }))]
   const minhas = new Set(
-    eu.vinculos.filter((v) => v.papel === 'presidente_ump' || v.papel === 'secretario_ump').map((v) => v.ump_id),
+    eu.vinculos.filter((v) => ['presidente_ump', 'secretario_ump'].includes(papelBase(v.papel))).map((v) => v.ump_id),
   )
   return ativas.filter((u) => minhas.has(u.id)).map((u) => ({ id: u.id, nome: u.nome }))
 }

@@ -13,7 +13,9 @@ cadastradas pelo administrador.
 | `tesoureiro_federacao` | Federação | Definir per capita anual, registrar recebimento dos repasses |
 | `mesa_federacao` | Federação | Consultar painéis consolidados e envios |
 | `presidente_ump` | Uma UMP | Ver tudo da sua UMP, enviar documentos à federação |
+| `vice_presidente_ump` | Uma UMP | O mesmo que `presidente_ump` |
 | `secretario_ump` | Uma UMP | Sócios, programações, envios |
+| `segundo_secretario_ump` | Uma UMP | O mesmo que `secretario_ump` |
 | `tesoureiro_ump` | Uma UMP | Tesouraria e contribuições |
 | `socio` | Uma UMP | Programações, documentos, diretoria e a própria situação de contribuição |
 
@@ -89,7 +91,7 @@ cadastradas pelo administrador.
 | Usuário alocado ou recusado | O próprio usuário |
 | Documento enviado à federação | Administradores e mesa |
 | Envio recebido ou devolvido | Quem enviou |
-| Per capita perto do prazo (15 e 3 dias) | Tesoureiro e presidente da UMP |
+| Per capita perto do prazo (15 e 3 dias) | Tesoureiro, presidente e vice-presidente da UMP |
 | Repasse registrado / confirmado | Tesoureiro da federação / da UMP |
 
 E-mails não levam dados de sócios nem anexos, apenas o aviso e o link.

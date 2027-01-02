@@ -1,13 +1,13 @@
 // Menu das telas internas. Só esconde o que o papel não usa: quem controla o acesso é a RLS no banco.
 
 import type { NomeIcone } from '../components/Icone'
-import { ehPapelFederacao, type Papel } from '../features/auth/papeis'
+import { ehPapelFederacao, papelBase, type Papel } from '../features/auth/papeis'
 
 export type ItemMenu = { para: string; rotulo: string; descricao: string; icone: NomeIcone; alerta?: number }
 export type GrupoMenu = { titulo: string; itens: ItemMenu[] }
 
 export function menuInterno(p: { ehAdmin: boolean; papeis: readonly Papel[] }): GrupoMenu[] {
-  const tem = (...ps: Papel[]) => p.papeis.some((x) => ps.includes(x))
+  const tem = (...ps: Papel[]) => p.papeis.some((x) => ps.includes(papelBase(x)))
   const veSocios = tem('secretario_ump', 'presidente_ump', 'tesoureiro_ump')
   const veTesouraria = tem('presidente_ump', 'tesoureiro_ump')
   const daFederacao = p.papeis.some(ehPapelFederacao)
